@@ -15,10 +15,10 @@
             </div>
         @endif
         <div class="auth-card">
-            <a class="logo auth-logo" href="#"><span class="logo-icon"><img src="{{ asset('images/logo.svg') }}" alt="چی بهتره؟" height="40"></span>چی بهتره؟</a>
+            <a class="logo auth-logo" href="{{ route('home') }}"><span class="logo-icon"><img src="{{ asset('images/logo.svg') }}" alt="چی بهتره؟" height="40"></span>چی بهتره؟</a>
             <h1>حساب کاربری خود را ایجاد کنید</h1>
             <p class="auth-subtitle">
-                به جامعه بپیوندید و شروع به قرض گرفتن یا به اشتراک گذاشتن ابزارها کنید.
+                عضو «چی بهتره؟» شوید تا از مقایسه هوشمند با AI، راهنمای خرید تخصصی و خرید آنلاین بهره‌مند شوید.
             </p>
             <form action="{{ route('signUp.post') }}" method="post">
                 @csrf

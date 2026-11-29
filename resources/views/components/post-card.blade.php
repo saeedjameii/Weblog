@@ -1,7 +1,7 @@
 @props(['post', 'limit' => 120])
 @php
     $image = $post->images->first();
-    $authorName = trim(($post->user?->first_name ?? '') . ' ' . ($post->user?->last_name ?? '')) ?: 'تحریریه';
+    $authorName = trim(($post->user?->first_name ?? '') . ' ' . ($post->user?->last_name ?? '')) ?: 'تیم چی بهتره؟';
 @endphp
 <article class="pcard pcard--post lift">
     <div class="pcard__media">
@@ -10,7 +10,7 @@
                 <img src="{{ Storage::url($image->path) }}" alt="{{ $post->title }}" width="640" height="360" loading="lazy" decoding="async">
             </div>
         @else
-            <div class="frame frame--cover frame--empty" role="img" aria-label="این خبر تصویر ندارد"></div>
+            <div class="frame frame--cover frame--empty" role="img" aria-label="این مقاله تصویر ندارد"></div>
         @endif
     </div>
     <div class="pcard__body">

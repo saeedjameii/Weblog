@@ -1,6 +1,6 @@
 @extends('layout.master')
 
-@section('title', 'محصولات')
+@section('title', 'فروشگاه محصولات — چی بهتره؟')
 
 @section('content')
 @php
@@ -11,13 +11,13 @@
     <div class="container">
         <ol class="breadcrumb" aria-label="مسیر صفحه">
             <li><a href="{{ route('home') }}">صفحه اصلی</a></li>
-            <li aria-current="page">محصولات</li>
+            <li aria-current="page">فروشگاه محصولات</li>
         </ol>
 
         <section class="sx-pagehead sx-pagehead--shop glass">
-            <span class="sx-kicker sx-kicker--shop"><x-icon name="shop" /> فروشگاه</span>
+            <span class="sx-kicker sx-kicker--shop"><x-icon name="shop" /> ویترین فروشگاه</span>
             <h1 class="sx-title">محصولات</h1>
-            <p class="sx-lead">محصول مورد نظرتان را جست‌وجو کنید یا از میان دسته‌بندی‌ها انتخاب کنید.</p>
+            <p class="sx-lead">محصول مورد نظرتان را جست‌وجو کنید، دسته‌بندی دلخواه را برگزینید و کالاها را کنار هم مقایسه کنید.</p>
         </section>
 
         <div class="shop-layout">
@@ -28,23 +28,23 @@
                     <button type="button" class="btn-soft filter-close-btn" data-sheet-close aria-label="بستن فیلترها"><x-icon name="close" /></button>
                 </div>
 
-                <form  method="GET" action="{{ route('products.index') }}">
+                <form method="GET" action="{{ route('products.index') }}">
                     <label class="filter-field">
                         <span>جست‌وجو</span>
                         <input class="input" type="search" name="search" value="{{ request('search') }}" placeholder="نام یا توضیحات محصول...">
                     </label>
                     <label class="filter-field">
                         <span>دسته‌بندی</span>
-                        <select class="input" name="category_id">
+                        <select class="input" name="category_id" data-auto-submit>
                             <option value="">همهٔ دسته‌بندی‌ها</option>
                             @foreach ($categories as $category)
                                 <option value="{{ $category->id }}" @selected(request('category_id') == $category->id)>{{ $category->full_name }}</option>
                             @endforeach
                         </select>
                     </label>
-                    <button class="btn-glow" type="submit" style="inline-size:100%"><x-icon name="search" /> اعمال فیلتر</button>
+                    <button class="btn-glow btn-full" type="submit"><x-icon name="search" /> اعمال فیلتر</button>
                     @if ($hasFilters)
-                        <a class="btn-soft" style="inline-size:100%;margin-block-start:.5rem" href="{{ route('products.index') }}">پاک‌کردن فیلترها</a>
+                        <a class="btn-soft btn-full filter-reset-btn" href="{{ route('products.index') }}">پاک‌کردن فیلترها</a>
                     @endif
                 </form>
             </aside>

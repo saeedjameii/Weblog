@@ -1,5 +1,68 @@
 import './bootstrap';
 
+// --- Toast Notification System ---
+const createToastElement = ({ type = 'info', message = '', actionText = '', actionUrl = '' }) => {
+    const toast = document.createElement('div');
+    toast.className = `toast glass-strong toast--${type}`;
+    toast.setAttribute('role', type === 'error' ? 'alert' : 'status');
+
+    const body = document.createElement('div');
+    body.className = 'toast__body';
+
+    const msgEl = document.createElement('p');
+    msgEl.className = 'toast__msg';
+    msgEl.textContent = message;
+    body.appendChild(msgEl);
+
+    if (actionText && actionUrl) {
+        const actionLink = document.createElement('a');
+        actionLink.className = 'toast__action';
+        actionLink.href = actionUrl;
+        actionLink.textContent = actionText;
+        body.appendChild(actionLink);
+    }
+
+    const closeBtn = document.createElement('button');
+    closeBtn.type = 'button';
+    closeBtn.className = 'toast__close';
+    closeBtn.setAttribute('aria-label', 'بستن اعلان');
+    closeBtn.textContent = '×';
+
+    toast.appendChild(body);
+    toast.appendChild(closeBtn);
+
+    return { toast, closeBtn };
+};
+
+window.showToast = ({ type = 'info', message = '', actionText = '', actionUrl = '', duration = 4500 } = {}) => {
+    const region = document.querySelector('[data-toast-region]');
+    if (!region || !message) return;
+
+    const { toast, closeBtn } = createToastElement({ type, message, actionText, actionUrl });
+    region.appendChild(toast);
+
+    requestAnimationFrame(() => toast.classList.add('is-visible'));
+
+    let timer = null;
+    const dismiss = () => {
+        if (timer) window.clearTimeout(timer);
+        toast.classList.remove('is-visible');
+        window.setTimeout(() => toast.remove(), 260);
+    };
+
+    closeBtn.addEventListener('click', dismiss);
+
+    if (duration > 0) {
+        timer = window.setTimeout(dismiss, duration);
+        toast.addEventListener('mouseenter', () => {
+            if (timer) window.clearTimeout(timer);
+        });
+        toast.addEventListener('mouseleave', () => {
+            timer = window.setTimeout(dismiss, 2200);
+        });
+    }
+};
+
 // --- Mobile Navigation Drawer Toggle ---
 const initMobileMenu = () => {
     const toggleButtons = document.querySelectorAll('[data-mobile-menu-toggle]');
@@ -53,17 +116,30 @@ const initMobileMenu = () => {
     });
 };
 
+// Update navbar compare badges consistently across desktop & drawer
+const incrementCompareBadge = () => {
+    document.querySelectorAll('[data-compare-count]').forEach((badge) => {
+        const current = parseInt(badge.textContent || '0', 10) || 0;
+        const next = Math.min(4, current + 1);
+        badge.textContent = String(next);
+        badge.classList.remove('is-empty');
+        badge.classList.add('is-bumped');
+        window.setTimeout(() => badge.classList.remove('is-bumped'), 350);
+    });
+};
+
 // Add products to the user's comparison list.
 const initCompareButtons = () => {
+    const comparePageUrl = document.body?.dataset?.comparePageUrl || '';
+
     document.querySelectorAll('[data-compare-button]').forEach(button => {
         button.addEventListener('click', async () => {
             if (button.disabled) return;
 
             const label = button.querySelector('span');
-            const originalLabel = label?.textContent;
+            const originalLabel = label?.textContent || 'افزودن به مقایسه';
 
             button.disabled = true;
-
             if (label) label.textContent = 'در حال افزودن…';
 
             try {
@@ -83,45 +159,62 @@ const initCompareButtons = () => {
 
                 if (!response.ok || result.error) {
                     let message = 'افزودن محصول انجام نشد.';
+                    let actionText = '';
+                    let actionUrl = '';
 
                     switch (response.status) {
                         case 401:
-                            message = 'برای استفاده از این قابلیت ابتدا وارد حساب کاربری شوید.';
+                            message = 'برای مقایسه هوشمند ابتدا وارد حساب کاربری شوید.';
+                            actionText = 'ورود ←';
+                            actionUrl = comparePageUrl;
                             break;
 
                         case 403:
-                            message = 'برای استفاده از این قابلیت ابتدا ایمیل خود را تأیید کنید.';
+                            message = 'برای استفاده از مقایسه هوشمند ابتدا ایمیل خود را تأیید کنید.';
                             break;
 
                         case 422:
-                            message = result.message || 'اطلاعات ارسالی معتبر نیست.';
+                            message = result.message || 'حداکثر می‌توانید ۴ محصول را مقایسه کنید.';
+                            actionText = 'مدیریت مقایسه ←';
+                            actionUrl = comparePageUrl;
                             break;
 
                         default:
                             message = 'خطایی رخ داد. لطفاً دوباره تلاش کنید.';
                     }
 
-                    throw new Error(message);
+                    const err = new Error(message);
+                    err.actionText = actionText;
+                    err.actionUrl = actionUrl;
+                    throw err;
                 }
 
-                if (label) label.textContent = 'به مقایسه اضافه شد';
+                const isNew = response.status === 201;
+                if (isNew) {
+                    incrementCompareBadge();
+                }
 
+                if (label) label.textContent = 'در لیست مقایسه';
                 button.classList.add('is-added');
+                button.setAttribute('aria-label', 'محصول در لیست مقایسه قرار دارد');
 
-                button.setAttribute(
-                    'aria-label',
-                    'محصول به لیست مقایسه اضافه شد'
-                );
-
+                window.showToast({
+                    type: 'success',
+                    message: result.message || 'محصول به لیست مقایسه اضافه شد.',
+                    actionText: comparePageUrl ? 'مشاهده و تحلیل AI ←' : '',
+                    actionUrl: comparePageUrl,
+                });
             } catch (error) {
                 if (label) {
-                    label.textContent = error.message || 'خطا در افزودن';
-
-                    window.setTimeout(() => {
-                        label.textContent = originalLabel;
-                    }, 2500);
+                    label.textContent = originalLabel;
                 }
 
+                window.showToast({
+                    type: 'error',
+                    message: error.message || 'خطا در افزودن به مقایسه',
+                    actionText: error.actionText || '',
+                    actionUrl: error.actionUrl || '',
+                });
             } finally {
                 button.disabled = false;
             }
@@ -143,10 +236,110 @@ const initProductThumbnails = () => {
     });
 };
 
+// --- Post detail thumbnail switcher ---
+const initPostThumbnails = () => {
+    document.querySelectorAll('[data-post-thumbnail]').forEach(button => {
+        button.addEventListener('click', () => {
+            const mainImage = document.getElementById('mainImage');
+            if (!mainImage) return;
+
+            mainImage.src = button.dataset.postThumbnail;
+            document.querySelectorAll('[data-post-thumbnail]').forEach(item => {
+                item.classList.remove('is-active');
+                item.querySelector('.thumb')?.classList.remove('active');
+            });
+            button.classList.add('is-active');
+            button.querySelector('.thumb')?.classList.add('active');
+        });
+    });
+};
+
+// --- Touch-friendly quantity steppers (+/-) ---
+const initQuantitySteppers = () => {
+    document.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-qty-step]');
+        if (!btn) return;
+
+        const stepper = btn.closest('[data-qty-stepper]');
+        const input = stepper?.querySelector('.qty-stepper__input');
+        if (!input) return;
+
+        const step = parseInt(btn.dataset.qtyStep, 10) || 0;
+        const min = parseInt(input.getAttribute('min') || '1', 10) || 1;
+        const maxAttr = input.getAttribute('max');
+        const max = maxAttr ? (parseInt(maxAttr, 10) || Infinity) : Infinity;
+        const current = parseInt(input.value || String(min), 10) || min;
+        const next = Math.min(max, Math.max(min, current + step));
+
+        if (next !== current) {
+            input.value = String(next);
+            input.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+    });
+};
+
+// --- Copy to clipboard buttons (e.g. order tracking code) ---
+const initCopyButtons = () => {
+    document.addEventListener('click', async (e) => {
+        const btn = e.target.closest('[data-copy-text]');
+        if (!btn) return;
+
+        const text = btn.dataset.copyText || '';
+        if (!text) return;
+
+        let copied = false;
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+            try {
+                await navigator.clipboard.writeText(text);
+                copied = true;
+            } catch {
+                copied = false;
+            }
+        }
+
+        if (!copied) {
+            const temp = document.createElement('textarea');
+            temp.value = text;
+            temp.setAttribute('readonly', '');
+            temp.style.position = 'fixed';
+            temp.style.opacity = '0';
+            document.body.appendChild(temp);
+            temp.select();
+            try {
+                copied = document.execCommand('copy');
+            } catch {
+                copied = false;
+            }
+            temp.remove();
+        }
+
+        if (copied) {
+            btn.classList.add('is-copied');
+            window.setTimeout(() => btn.classList.remove('is-copied'), 1500);
+            window.showToast({ type: 'success', message: 'کد در حافظه کپی شد.' });
+        } else {
+            window.showToast({ type: 'error', message: 'کپی خودکار انجام نشد؛ لطفاً دستی کپی کنید.' });
+        }
+    });
+};
+
+// --- Auto-submit selects ---
+const initAutoSubmitForms = () => {
+    document.querySelectorAll('[data-auto-submit]').forEach((control) => {
+        control.addEventListener('change', () => {
+            control.closest('form')?.submit();
+        });
+    });
+};
+
 const initApp = () => {
     initMobileMenu();
     initCompareButtons();
     initProductThumbnails();
+    initPostThumbnails();
+    initQuantitySteppers();
+    initCopyButtons();
+    initAutoSubmitForms();
 };
 
 if (document.readyState === 'loading') {
@@ -154,4 +347,3 @@ if (document.readyState === 'loading') {
 } else {
     initApp();
 }
-

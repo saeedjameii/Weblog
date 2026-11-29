@@ -113,7 +113,15 @@
                                         @csrf
                                         @method('PUT')
                                         <label for="qty_{{ $item->id }}">تعداد:</label>
-                                        <input type="number" id="qty_{{ $item->id }}" name="quantity" value="{{ $item->quantity }}" min="1" max="{{ $item->price?->inventory ?? 1 }}" class="cart-qty-input">
+                                        <div class="qty-stepper" data-qty-stepper>
+                                            <button type="button" class="qty-stepper__btn" data-qty-step="-1" aria-label="کاهش تعداد">
+                                                <x-icon name="minus" />
+                                            </button>
+                                            <input type="number" id="qty_{{ $item->id }}" name="quantity" value="{{ $item->quantity }}" min="1" max="{{ $item->price?->inventory ?? 1 }}" class="cart-qty-input qty-stepper__input">
+                                            <button type="button" class="qty-stepper__btn" data-qty-step="1" aria-label="افزایش تعداد">
+                                                <x-icon name="plus" />
+                                            </button>
+                                        </div>
                                         <button type="submit" class="btn btn-secondary btn-sm cart-qty-btn" title="بروزرسانی تعداد">
                                             ثبت
                                         </button>

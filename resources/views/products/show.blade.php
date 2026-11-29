@@ -8,6 +8,7 @@
     $hasDescription = filled($product->description);
     $hasSpecs = filled($product->unit) || filled($product->weight);
     $inStock = $product->prices->sum('inventory') > 0;
+    $isCompared = in_array((int) $product->id, $navCompareIds ?? [], true);
 @endphp
 <main class="product-detail-page has-buybar">
     <div class="container">
@@ -69,6 +70,9 @@
                 @if ($minPrice)
                     <div class="pdp__price">
                         <small>شروع قیمت از</small>
+                        @if ($minPrice->discount > 0)
+                            <span class="pdp__old">{{ number_format((float) $minPrice->price) }} تومان</span>
+                        @endif
                         <strong>{{ number_format((float) $minPrice->final_price) }} تومان</strong>
                     </div>
                 @endif
@@ -88,6 +92,18 @@
 
                 <div class="pdp__actions">
                     <a class="btn-glow" href="#product-options">مشاهده گزینه‌ها و قیمت‌ها</a>
+                    @auth('api')
+                        <button type="button" class="btn-ai-glass compare-button--inline {{ $isCompared ? 'is-added' : '' }}" data-compare-button
+                            data-product-id="{{ $product->id }}" data-compare-url="{{ route('compareList.store') }}">
+                            <x-icon name="{{ $isCompared ? 'check' : 'compare' }}" />
+                            <span>{{ $isCompared ? 'در لیست مقایسه' : 'افزودن به مقایسه' }}</span>
+                        </button>
+                    @else
+                        <a class="btn-soft" href="{{ route('login') }}">
+                            <x-icon name="compare" />
+                            <span>ورود و مقایسه هوشمند</span>
+                        </a>
+                    @endauth
                     <a class="btn-soft" href="{{ route('products.index') }}">بازگشت به محصولات</a>
                 </div>
             </div>
@@ -106,7 +122,7 @@
                 @if ($hasDescription)
                     <div class="tabs__panel" role="tabpanel" id="panel-desc" aria-labelledby="tab-desc">
                         <h2>توضیحات</h2>
-                        <p >{{ $product->description }}</p>
+                        <p>{{ $product->description }}</p>
                     </div>
                 @endif
                 @if ($hasSpecs)
@@ -118,7 +134,6 @@
                                     <tr><th scope="row">واحد</th><td>{{ $product->unit }}</td></tr>
                                     <tr><th scope="row">وزن</th><td>{{ number_format((float) $product->weight, 2) }}</td></tr>
 
-                                    
                                     @php
                                         $specifications = $product->prices
                                             ->flatMap(fn ($price) => $price->attributeValues)
@@ -150,12 +165,10 @@
                             @forelse ($price->attributeValues as $value)
                                 <div class="option-attr">
                                     <span>{{ $value->attribute?->name ?? 'ویژگی' }}</span>
-                                    <strong>
-                                        {{ $value->value }}
-                                    </strong>
+                                    <strong>{{ $value->value }}</strong>
                                 </div>
                             @empty
-                                <span >ویژگی‌ای برای این گزینه ثبت نشده است.</span>
+                                <span>ویژگی‌ای برای این گزینه ثبت نشده است.</span>
                             @endforelse
                         </div>
                         <div class="option-price">
@@ -174,8 +187,16 @@
                                     @csrf
                                     <input type="hidden" name="product_id" value="{{ $product->id }}">
                                     <input type="hidden" name="price_id" value="{{ $price->id }}">
-                                    <input type="number" name="quantity" value="1" min="1" max="{{ $price->inventory }}"
-                                           class="add-to-cart-qty" aria-label="تعداد">
+                                    <div class="qty-stepper" data-qty-stepper>
+                                        <button type="button" class="qty-stepper__btn" data-qty-step="-1" aria-label="کاهش تعداد">
+                                            <x-icon name="minus" />
+                                        </button>
+                                        <input type="number" name="quantity" value="1" min="1" max="{{ $price->inventory }}"
+                                            class="add-to-cart-qty qty-stepper__input" aria-label="تعداد">
+                                        <button type="button" class="qty-stepper__btn" data-qty-step="1" aria-label="افزایش تعداد">
+                                            <x-icon name="plus" />
+                                        </button>
+                                    </div>
                                     <button type="submit" class="btn btn-primary btn-sm add-to-cart-btn">
                                         <x-icon name="cart" />
                                         <span>افزودن به سبد</span>

@@ -120,6 +120,9 @@
                         <div class="track-header-title-row">
                             <span class="track-label-pill">کد سفارش:</span>
                             <strong class="track-header-code" dir="ltr">{{ $order->tracking_code }}</strong>
+                            <button type="button" class="copy-chip-btn" data-copy-text="{{ $order->tracking_code }}" aria-label="کپی کد رهگیری" title="کپی کد رهگیری">
+                                <x-icon name="copy" />
+                            </button>
                         </div>
                         <div class="track-header-sub">
                             <span>تاریخ ثبت سفارش:</span>

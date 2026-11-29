@@ -52,6 +52,9 @@
                                 <div class="my-order-code-row">
                                     <span class="my-order-label">کد سفارش:</span>
                                     <strong class="my-order-code" dir="ltr">{{ $order->tracking_code }}</strong>
+                                    <button type="button" class="copy-chip-btn" data-copy-text="{{ $order->tracking_code }}" aria-label="کپی کد سفارش" title="کپی کد سفارش">
+                                        <x-icon name="copy" />
+                                    </button>
                                 </div>
                                 <div class="my-order-date-row">
                                     <span class="my-order-label">تاریخ ثبت:</span>

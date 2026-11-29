@@ -5,6 +5,7 @@
     $soldOut = $product->prices->isNotEmpty() && $product->prices->sum('inventory') <= 0;
     $image = $product->images->first();
     $category = $product->categories->first();
+    $isCompared = in_array((int) $product->id, $navCompareIds ?? [], true);
 @endphp
 <article class="pcard pcard--product lift">
     <div class="pcard__media">
@@ -36,10 +37,10 @@
             @endif
         </div>
         @auth('api')
-            <button type="button" class="compare-button" data-compare-button
+            <button type="button" class="compare-button {{ $isCompared ? 'is-added' : '' }}" data-compare-button
                 data-product-id="{{ $product->id }}" data-compare-url="{{ route('compareList.store') }}">
-                <x-icon name="compare" />
-                <span>افزودن به مقایسه</span>
+                <x-icon name="{{ $isCompared ? 'check' : 'compare' }}" />
+                <span>{{ $isCompared ? 'در لیست مقایسه' : 'افزودن به مقایسه' }}</span>
             </button>
         @else
             <a class="compare-button" href="{{ route('login') }}" aria-label="ورود برای افزودن {{ $product->name }} به مقایسه">

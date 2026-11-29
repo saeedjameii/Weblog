@@ -12,7 +12,7 @@
             <a class="logo auth-logo" href="{{ route('home') }}"><span class="logo-icon"><img src="{{ asset('images/logo.svg') }}" alt="چی بهتره؟" height="40"></span>چی بهتره؟</a>
             <h1>خوش آمدید</h1>
             <p class="auth-subtitle">
-                وارد شوید تا شروع به قرض گرفتن یا به اشتراک گذاشتن ابزارها کنید.
+                وارد حساب کاربری خود شوید تا محصولات را مقایسه کنید، از تحلیل هوش مصنوعی استفاده کنید و سفارش‌های خود را مدیریت نمایید.
             </p>
             @if (session()->has('error'))
                 <div class="text-danger">{{ session('error') }}</div>

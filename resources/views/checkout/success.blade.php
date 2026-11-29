@@ -19,7 +19,12 @@
             {{-- کادر کد رهگیری --}}
             <div class="tracking-pill">
                 <span>کد رهگیری و پیگیری سفارش:</span>
-                <strong dir="ltr">{{ $order->tracking_code }}</strong>
+                <div class="tracking-pill__row">
+                    <strong dir="ltr">{{ $order->tracking_code }}</strong>
+                    <button type="button" class="copy-chip-btn" data-copy-text="{{ $order->tracking_code }}" aria-label="کپی کد رهگیری" title="کپی کد رهگیری">
+                        <x-icon name="copy" />
+                    </button>
+                </div>
             </div>
         </div>
 

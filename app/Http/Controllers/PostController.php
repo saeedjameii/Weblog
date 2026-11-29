@@ -20,8 +20,17 @@ class PostController extends Controller
 
     public function home(){
         $latestPosts = Post::published()->with(['user', 'images', 'categories'])->latest('published_at')->latest()->take(6)->get();
-        $latestProducts = Product::where('status', 'available')->with(['categories', 'images', 'prices.attributeValues'])->latest()->take(4)->get();
-        return view('home', compact('latestPosts', 'latestProducts'));
+        $latestProducts = Product::where('status', 'available')->with(['categories', 'images', 'prices.attributeValues'])->latest()->take(8)->get();
+        $featuredCategories = Category::query()
+            ->where('type', 'product')
+            ->whereHas('products', fn ($q) => $q->where('status', 'available'))
+            ->withCount(['products' => fn ($q) => $q->where('status', 'available')])
+            ->orderBy('order')
+            ->orderByDesc('products_count')
+            ->take(8)
+            ->get();
+
+        return view('home', compact('latestPosts', 'latestProducts', 'featuredCategories'));
     }
 
     public function create()

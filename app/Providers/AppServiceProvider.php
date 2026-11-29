@@ -2,6 +2,8 @@
 
 namespace App\Providers;
 
+use App\Models\Cart;
+use App\Models\CompareList;
 use App\Models\Permission;
 use App\Models\Post;
 use App\Policies\PostPolicy;
@@ -10,6 +12,7 @@ use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -72,5 +75,46 @@ class AppServiceProvider extends ServiceProvider
         } catch(\Throwable $e){
 
         }
+
+        View::composer(['layout.header', 'components.product-card', 'products.show'], function ($view) {
+            $request = request();
+            $counts = $request->attributes->get('_nav_counts');
+
+            if ($counts === null) {
+                $counts = [
+                    'navCartCount' => 0,
+                    'navCompareCount' => 0,
+                    'navCompareIds' => [],
+                ];
+
+                try {
+                    $userId = auth('api')->id();
+                    if ($userId) {
+                        $compareIds = CompareList::where('user_id', $userId)->pluck('product_id')->all();
+                        $counts['navCompareIds'] = array_map('intval', $compareIds);
+                        $counts['navCompareCount'] = count($counts['navCompareIds']);
+
+                        $cart = Cart::where('user_id', $userId)->first();
+                        if ($cart) {
+                            $counts['navCartCount'] += (int) $cart->items()->sum('quantity');
+                        }
+                    }
+
+                    if ($request->hasSession() && $request->session()->isStarted()) {
+                        $sessionId = $request->session()->getId();
+                        $guestCart = Cart::where('session_id', $sessionId)->whereNull('user_id')->first();
+                        if ($guestCart) {
+                            $counts['navCartCount'] += (int) $guestCart->items()->sum('quantity');
+                        }
+                    }
+                } catch (\Throwable $e) {
+                    // Fail safely when database tables or sessions are not ready.
+                }
+
+                $request->attributes->set('_nav_counts', $counts);
+            }
+
+            $view->with($counts);
+        });
     }
 }

@@ -1,6 +1,6 @@
 @extends('layout.master')
 
-@section('title', 'دسته‌بندی‌ها — چی بهتره؟')
+@section('title', 'دسته‌بندی مقالات — چی بهتره؟')
 
 @section('content')
 
@@ -17,15 +17,15 @@
 
             <ol class="breadcrumb" aria-label="مسیر صفحه">
                 <li><a href="{{ route('home') }}">صفحه اصلی</a></li>
-                <li aria-current="page">دسته‌بندی‌ها</li>
+                <li><a href="{{ route('posts.index') }}">مجله و بررسی</a></li>
+                <li aria-current="page">دسته‌بندی مقالات</li>
             </ol>
 
             {{-- Page Header --}}
-            <section class="sx-pagehead sx-pagehead--blog glass"
-                style="display:flex;flex-wrap:wrap;gap:1rem;align-items:center;justify-content:space-between;">
+            <section class="sx-pagehead sx-pagehead--blog sx-pagehead--split glass">
                 <div>
-                    <span class="sx-kicker sx-kicker--blog"><x-icon name="news" /> دسته‌بندی</span>
-                    <h1 class="sx-title">دسته‌بندی‌ها</h1>
+                    <span class="sx-kicker sx-kicker--blog"><x-icon name="book" /> مجله و راهنمای خرید</span>
+                    <h1 class="sx-title">دسته‌بندی مقالات و بررسی‌ها</h1>
                 </div>
                 @can('permission', 'create-category')
                     <a href="{{ route('panel.categories.posts.create') }}" class="btn-glow btn-glow--blog">
@@ -35,12 +35,12 @@
             </section>
 
             {{-- Categories Card --}}
-            <div class="sx-cat-card glass-strong" style="margin-block-start: var(--space);">
+            <div class="sx-cat-card glass-strong sx-space-top">
 
                 <div class="sx-head">
                     <div>
-                        <h2 class="sx-title" style="font-size:1.15rem">لیست دسته‌بندی‌ها</h2>
-                        <p class="sx-lead">{{ $categories->count() }} دسته‌بندی‌ها</p>
+                        <h2 class="sx-title sx-subtitle">فهرست موضوعات و دسته‌بندی‌ها</h2>
+                        <p class="sx-lead">{{ $categories->count() }} دسته‌بندی</p>
                     </div>
                 </div>
 

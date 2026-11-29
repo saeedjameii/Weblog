@@ -20,7 +20,7 @@
         </ol>
 
         {{-- Page Header --}}
-        <section class="sx-pagehead sx-pagehead--shop glass" style="display:flex;flex-wrap:wrap;gap:1rem;align-items:center;justify-content:space-between;">
+        <section class="sx-pagehead sx-pagehead--shop sx-pagehead--split glass">
             <div>
                 <span class="sx-kicker sx-kicker--shop"><x-icon name="shop" /> دسته‌بندی</span>
                 <h1 class="sx-title">دسته‌بندی محصولات</h1>
@@ -33,12 +33,12 @@
         </section>
 
         {{-- Categories Card --}}
-        <div class="sx-cat-card glass-strong" style="margin-block-start: var(--space);">
+        <div class="sx-cat-card glass-strong sx-space-top">
 
             <div class="sx-head">
                 <div>
-                    <h2 class="sx-title" style="font-size:1.15rem">لیست دسته‌بندی‌های محصولات</h2>
-                    <p class="sx-lead">{{ $categories->count() }} دسته‌بندی‌ها</p>
+                    <h2 class="sx-title sx-subtitle">لیست دسته‌بندی‌های محصولات</h2>
+                    <p class="sx-lead">{{ $categories->count() }} دسته‌بندی</p>
                 </div>
             </div>
 

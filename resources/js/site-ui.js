@@ -10,23 +10,246 @@
     else document.addEventListener('DOMContentLoaded', fn);
   }
 
+  function initHeroBackdrop(reduceMotionPref) {
+    var stage = document.querySelector('[data-hero-stage]');
+    if (!stage) return;
+
+    // Interactive cursor spotlight behind Hero text
+    if (!reduceMotionPref) {
+      var spotTicking = false;
+      stage.addEventListener('pointermove', function (e) {
+        if (e.pointerType !== 'mouse' || spotTicking) return;
+        spotTicking = true;
+        var clientX = e.clientX;
+        var clientY = e.clientY;
+        requestAnimationFrame(function () {
+          var rect = stage.getBoundingClientRect();
+          if (rect.width > 0 && rect.height > 0) {
+            var xPct = ((clientX - rect.left) / rect.width) * 100;
+            var yPct = ((clientY - rect.top) / rect.height) * 100;
+            stage.style.setProperty('--hx', xPct.toFixed(2) + '%');
+            stage.style.setProperty('--hy', yPct.toFixed(2) + '%');
+          }
+          spotTicking = false;
+        });
+      }, { passive: true });
+    }
+
+    // Lightweight glowing constellation particle canvas behind Hero text
+    var canvas = stage.querySelector('[data-hero-canvas]');
+    if (!canvas || !canvas.getContext) return;
+
+    var ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    var palette = [
+      [91, 91, 214],   // brand indigo
+      [8, 145, 178],   // blog cyan
+      [242, 98, 47],   // shop coral-orange
+      [124, 58, 237]   // accent violet
+    ];
+
+    var width = 0;
+    var height = 0;
+    var dpr = 1;
+    var particles = [];
+    var rafId = null;
+    var inView = true;
+    var pointer = { x: -9999, y: -9999, active: false };
+
+    function buildParticles() {
+      var targetCount = width >= 900 ? 38 : 20;
+      particles = [];
+      for (var i = 0; i < targetCount; i++) {
+        var c = palette[i % palette.length];
+        particles.push({
+          x: Math.random() * width,
+          y: Math.random() * height,
+          vx: (Math.random() - 0.5) * 0.42,
+          vy: (Math.random() - 0.5) * 0.36,
+          r: 1.6 + Math.random() * 2.4,
+          alpha: 0.35 + Math.random() * 0.4,
+          color: c
+        });
+      }
+    }
+
+    function resize() {
+      var rect = stage.getBoundingClientRect();
+      width = Math.max(1, Math.floor(rect.width));
+      height = Math.max(1, Math.floor(rect.height));
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = width * dpr;
+      canvas.height = height * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      buildParticles();
+    }
+
+    function drawFrame(animate) {
+      ctx.clearRect(0, 0, width, height);
+      var maxDist = width >= 768 ? 145 : 105;
+
+      for (var i = 0; i < particles.length; i++) {
+        var p = particles[i];
+        if (animate) {
+          p.x += p.vx;
+          p.y += p.vy;
+
+          if (pointer.active) {
+            var dxm = p.x - pointer.x;
+            var dym = p.y - pointer.y;
+            var dm = Math.sqrt(dxm * dxm + dym * dym);
+            if (dm > 1 && dm < 140) {
+              var force = (1 - dm / 140) * 0.25;
+              p.x += (dxm / dm) * force;
+              p.y += (dym / dm) * force;
+            }
+          }
+
+          if (p.x < -10) p.x = width + 10;
+          else if (p.x > width + 10) p.x = -10;
+          if (p.y < -10) p.y = height + 10;
+          else if (p.y > height + 10) p.y = -10;
+        }
+
+        // Draw subtle particle glow
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(' + p.color[0] + ',' + p.color[1] + ',' + p.color[2] + ',' + p.alpha + ')';
+        ctx.fill();
+
+        // Connect neighboring nodes
+        for (var j = i + 1; j < particles.length; j++) {
+          var q = particles[j];
+          var dx = p.x - q.x;
+          var dy = p.y - q.y;
+          var distSq = dx * dx + dy * dy;
+          if (distSq < maxDist * maxDist) {
+            var dist = Math.sqrt(distSq);
+            var lineAlpha = (1 - dist / maxDist) * 0.16;
+            ctx.beginPath();
+            ctx.moveTo(p.x, p.y);
+            ctx.lineTo(q.x, q.y);
+            ctx.strokeStyle = 'rgba(91, 91, 214, ' + lineAlpha.toFixed(3) + ')';
+            ctx.lineWidth = 1;
+            ctx.stroke();
+          }
+        }
+      }
+    }
+
+    function loop() {
+      if (!inView || document.hidden || reduceMotionPref) {
+        rafId = null;
+        return;
+      }
+      drawFrame(true);
+      rafId = requestAnimationFrame(loop);
+    }
+
+    function start() {
+      if (reduceMotionPref) {
+        drawFrame(false);
+        return;
+      }
+      if (!rafId && inView && !document.hidden) {
+        rafId = requestAnimationFrame(loop);
+      }
+    }
+
+    stage.addEventListener('pointermove', function (e) {
+      if (e.pointerType !== 'mouse') return;
+      var rect = stage.getBoundingClientRect();
+      pointer.x = e.clientX - rect.left;
+      pointer.y = e.clientY - rect.top;
+      pointer.active = true;
+    }, { passive: true });
+
+    stage.addEventListener('pointerleave', function () {
+      pointer.active = false;
+    });
+
+    window.addEventListener('resize', resize);
+    document.addEventListener('visibilitychange', function () {
+      if (!document.hidden) start();
+    });
+
+    if ('IntersectionObserver' in window) {
+      var heroObserver = new IntersectionObserver(function (entries) {
+        inView = !!entries[0]?.isIntersecting;
+        if (inView) start();
+      }, { threshold: 0.05 });
+      heroObserver.observe(stage);
+    }
+
+    resize();
+    start();
+  }
+
+  function initHeroSearch() {
+    var form = document.querySelector('[data-hero-search-form]');
+    if (!form) return;
+
+    var tabs = form.querySelectorAll('[data-search-target]');
+    var input = form.querySelector('[data-hero-search-input]');
+    var submitBtn = form.querySelector('[data-hero-search-btn]');
+
+    tabs.forEach(function (tab) {
+      tab.addEventListener('click', function () {
+        var action = tab.getAttribute('data-search-target');
+        var placeholder = tab.getAttribute('data-search-placeholder');
+        var mode = tab.getAttribute('data-search-mode');
+
+        if (action) form.setAttribute('action', action);
+        if (input && placeholder) input.setAttribute('placeholder', placeholder);
+
+        tabs.forEach(function (item) {
+          var active = item === tab;
+          item.classList.toggle('is-active', active);
+          item.setAttribute('aria-selected', active ? 'true' : 'false');
+        });
+
+        if (submitBtn) {
+          submitBtn.classList.toggle('btn-glow--blog', mode === 'blog');
+        }
+        if (input) input.focus();
+      });
+    });
+  }
+
   ready(function () {
     document.documentElement.classList.add('js');
 
+    initHeroBackdrop(reduceMotion);
+    initHeroSearch();
+
     /* هدر: جمع شدن با اسکرول (کلاس is-scrolled از قبل در style.css هم تعریف شده) */
     var header = document.querySelector('.site-header-glass');
-    if (header) {
+    var backToTopBtn = document.querySelector('[data-back-to-top]');
+    if (header || backToTopBtn) {
       var ticking = false;
       var onScroll = function () {
         if (ticking) return;
         ticking = true;
         requestAnimationFrame(function () {
-          header.classList.toggle('is-scrolled', window.scrollY > 12);
+          var y = window.scrollY;
+          if (header) header.classList.toggle('is-scrolled', y > 12);
+          if (backToTopBtn) {
+            var showTop = y > 420;
+            backToTopBtn.hidden = !showTop;
+            backToTopBtn.classList.toggle('is-visible', showTop);
+          }
           ticking = false;
         });
       };
       window.addEventListener('scroll', onScroll, { passive: true });
       onScroll();
+
+      if (backToTopBtn) {
+        backToTopBtn.addEventListener('click', function () {
+          window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
+        });
+      }
     }
 
     /* نوار پیشرفت مطالعه */
