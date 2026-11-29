@@ -11,7 +11,7 @@
         document.documentElement.classList.add('js');
     </script>
 
-    @vite(['resources/css/style.css', 'resources/css/theme.css', 'resources/js/app.js', 'resources/js/create-post.js', 'resources/js/site-ui.js'])
+    @vite(['resources/css/style.css', 'resources/css/theme.css', 'resources/js/app.js', 'resources/js/site-ui.js'])
 </head>
 
 <body class="site-theme">

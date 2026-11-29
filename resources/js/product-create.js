@@ -1,6 +1,7 @@
-const productForm = document.querySelector('[data-product-form]');
+function initProductCreate() {
+  const productForm = document.querySelector('[data-product-form]');
 
-if (productForm) {
+  if (productForm) {
   const priceList = productForm.querySelector('[data-price-list]');
   const template = document.querySelector('[data-price-template]');
   const addButton = productForm.querySelector('[data-add-price]');
@@ -155,4 +156,11 @@ if (productForm) {
       });
     }
   }
+}
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', initProductCreate);
+} else {
+  initProductCreate();
 }

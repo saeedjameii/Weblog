@@ -261,28 +261,36 @@
 
 @push('scripts')
 <script>
-    document.querySelectorAll('[data-compare-remove]').forEach((button) => {
-        button.addEventListener('click', async () => {
-            if (button.disabled) return;
-            button.disabled = true;
-            try {
-                const response = await fetch(button.dataset.removeUrl, {
-                    method: 'DELETE',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'Accept': 'application/json',
-                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content ?? '',
-                    },
-                    body: JSON.stringify({ product_id: button.dataset.productId }),
-                });
-                if (!response.ok) throw new Error('حذف محصول انجام نشد. دوباره تلاش کنید.');
-                window.location.reload();
-            } catch (error) {
-                button.disabled = false;
-                window.alert(error.message);
-            }
+    const setupCompareRemove = () => {
+        document.querySelectorAll('[data-compare-remove]').forEach((button) => {
+            button.addEventListener('click', async () => {
+                if (button.disabled) return;
+                button.disabled = true;
+                try {
+                    const response = await fetch(button.dataset.removeUrl, {
+                        method: 'DELETE',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Accept': 'application/json',
+                            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content ?? '',
+                        },
+                        body: JSON.stringify({ product_id: button.dataset.productId }),
+                    });
+                    if (!response.ok) throw new Error('حذف محصول انجام نشد. دوباره تلاش کنید.');
+                    window.location.reload();
+                } catch (error) {
+                    button.disabled = false;
+                    window.alert(error.message);
+                }
+            });
         });
-    });
+    };
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', setupCompareRemove);
+    } else {
+        setupCompareRemove();
+    }
 </script>
 <script>
     const setupAiButtons = () => {

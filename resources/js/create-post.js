@@ -157,40 +157,55 @@ function initJalaliPicker({ displayId, inputId, calendarId, buttonSelector, clea
   });
 }
 
-// 1. Birth date picker (User panel & register)
-initJalaliPicker({
-  displayId: "birth-date-display",
-  inputId: "birth_date",
-  calendarId: "signup-jalali-calendar",
-  buttonSelector: "[data-signup-date-picker]",
-  minYear: 1300,
-  maxYear: 1425,
-});
+function initCategoryFilter() {
+  const typeSelect = document.getElementById('category-type');
+  const parentSelect = document.getElementById('parent-select');
+  if (!typeSelect || !parentSelect) return;
 
-// 2. Post publish date picker (Panel post create & edit)
-initJalaliPicker({
-  displayId: "publish-date-display",
-  inputId: "published_date",
-  calendarId: "post-jalali-calendar",
-  buttonSelector: "[data-publish-date-picker]",
-  clearSelector: "[data-clear-publish-date]",
-  minYear: 1400,
-  maxYear: 1435,
-});
-
-const typeSelect = document.getElementById('category-type');
-const parentSelect = document.getElementById('parent-select');
-
-function filterParentOptions() {
+  function filterParentOptions() {
     const selectedType = typeSelect.value;
+    if (!parentSelect.options) return;
     [...parentSelect.options].forEach(option => {
-        if (!option.dataset.type) return; 
-        option.hidden = option.dataset.type !== selectedType;
+      if (!option.dataset.type) return; 
+      option.hidden = option.dataset.type !== selectedType;
     });
     if (parentSelect.selectedOptions[0]?.hidden) {
-        parentSelect.value = '';
+      parentSelect.value = '';
     }
+  }
+
+  typeSelect.addEventListener('change', filterParentOptions);
+  filterParentOptions();
 }
 
-typeSelect.addEventListener('change', filterParentOptions);
-filterParentOptions();
+function initPostScripts() {
+  // 1. Birth date picker (User panel & register)
+  initJalaliPicker({
+    displayId: "birth-date-display",
+    inputId: "birth_date",
+    calendarId: "signup-jalali-calendar",
+    buttonSelector: "[data-signup-date-picker]",
+    minYear: 1300,
+    maxYear: 1425,
+  });
+
+  // 2. Post publish date picker (Panel post create & edit)
+  initJalaliPicker({
+    displayId: "publish-date-display",
+    inputId: "published_date",
+    calendarId: "post-jalali-calendar",
+    buttonSelector: "[data-publish-date-picker]",
+    clearSelector: "[data-clear-publish-date]",
+    minYear: 1400,
+    maxYear: 1435,
+  });
+
+  // 3. Category parent options filter
+  initCategoryFilter();
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', initPostScripts);
+} else {
+  initPostScripts();
+}

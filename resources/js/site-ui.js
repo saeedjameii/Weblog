@@ -84,8 +84,16 @@
       openers.forEach(function (b) { b.addEventListener('click', function () { setSheet(true); }); });
       document.querySelectorAll('[data-sheet-close]').forEach(function (b) { b.addEventListener('click', function () { setSheet(false); }); });
       if (backdrop) backdrop.addEventListener('click', function () { setSheet(false); });
-      document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && sheet.classList.contains('is-open')) setSheet(false); });
-      window.matchMedia('(min-width: 1024px)').addEventListener('change', function (m) { if (m.matches && sheet.classList.contains('is-open')) setSheet(false); });
+      if (typeof window.matchMedia === 'function') {
+        var mq = window.matchMedia('(min-width: 1024px)');
+        if (mq) {
+          if (typeof mq.addEventListener === 'function') {
+            mq.addEventListener('change', function (m) { if (m.matches && sheet.classList.contains('is-open')) setSheet(false); });
+          } else if (typeof mq.addListener === 'function') {
+            mq.addListener(function (m) { if (m.matches && sheet.classList.contains('is-open')) setSheet(false); });
+          }
+        }
+      }
     }
 
     /* تب‌ها: بدون JS همه‌ی پنل‌ها دیده می‌شوند و tablist مخفی است. */
