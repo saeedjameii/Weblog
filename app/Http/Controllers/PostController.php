@@ -19,7 +19,7 @@ class PostController extends Controller
     ){}
 
     public function home(){
-        $latestPosts = Post::published()->with(['user', 'images', 'categories'])->latest('published_at')->latest()->take(4)->get();
+        $latestPosts = Post::published()->with(['user', 'images', 'categories'])->latest('published_at')->latest()->take(6)->get();
         $latestProducts = Product::where('status', 'available')->with(['categories', 'images', 'prices.attributeValues'])->latest()->take(4)->get();
         return view('home', compact('latestPosts', 'latestProducts'));
     }
@@ -69,7 +69,7 @@ class PostController extends Controller
             });
         }
 
-        $posts = $query->paginate(8)->withQueryString();
+        $posts = $query->paginate(9)->withQueryString();
 
         $categories = Category::forSelection('post');
 
