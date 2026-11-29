@@ -661,11 +661,15 @@ class StoreDataSeeder extends Seeder
 
                 // ثبت تنوع‌های قیمت و اتصال به ویژگی‌ها
                 foreach ($pData['variants'] as $var) {
+                    $discount = $var['discount'] ?? 0;
+                    $finalPrice = $discount > 0 ? $var['price'] - ($var['price'] * $discount / 100) : $var['price'];
+
                     $price = Price::create([
-                        'product_id' => $product->id,
-                        'price'      => $var['price'],
-                        'discount'   => $var['discount'],
-                        'inventory'  => $var['inventory'],
+                        'product_id'  => $product->id,
+                        'price'       => $var['price'],
+                        'discount'    => $discount,
+                        'final_price' => $finalPrice,
+                        'inventory'   => $var['inventory'],
                     ]);
 
                     if (! empty($var['attrs'])) {
