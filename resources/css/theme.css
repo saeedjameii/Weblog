@@ -1,7 +1,11 @@
 
+@import "@fontsource/vazirmatn/300.css";
 @import "@fontsource/vazirmatn/400.css";
 @import "@fontsource/vazirmatn/500.css";
+@import "@fontsource/vazirmatn/600.css";
 @import "@fontsource/vazirmatn/700.css";
+@import "@fontsource/vazirmatn/800.css";
+@import "@fontsource/vazirmatn/900.css";
 
 :root {
   --brand-50:#eef2ff; --brand-100:#e0e7ff; --brand-300:#a5b4fc; --brand-500:#5b5bd6; --brand-700:#3f3fa8; --brand-900:#25255f;
@@ -49,6 +53,24 @@ body.site-theme {
   overflow-x: clip;
   min-height: 100dvh;
   min-width: 320px;
+}
+body.site-theme button,
+body.site-theme input,
+body.site-theme select,
+body.site-theme textarea,
+body.site-theme h1,
+body.site-theme h2,
+body.site-theme h3,
+body.site-theme h4,
+body.site-theme h5,
+body.site-theme h6 {
+  font-family: "Vazirmatn", system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+  letter-spacing: normal;
+}
+body.site-theme pre,
+body.site-theme code,
+body.site-theme kbd {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
 }
 body.site-theme .container { width: min(var(--container), calc(100% - 2 * var(--space))); }
 body.site-theme img { max-width: 100%; }
@@ -164,7 +186,7 @@ body.site-theme .frame > img {
 body.site-theme .frame--product > img, body.site-theme .frame--product-tall > img { object-fit: contain; padding: 6%; }
 body.site-theme .frame--cover > img, body.site-theme .frame--thumb > img { object-fit: cover; }
 body.site-theme .frame--thumb > img { padding: 0; }
-body.site-theme a:hover > .frame > img, body.site-theme .frame:hover > img { transform: scale(1.05); }
+body.site-theme a:hover > .frame > img, body.site-theme .frame:hover > img, body.site-theme .pcard:hover .frame > img { transform: scale(1.04); }
 /* خنثی‌سازی استایل‌های قدیمی (.detail-image / .article-main-image) روی عکس داخل قاب */
 body.site-theme .frame > img { max-block-size: none; border: 0; border-radius: 0; background: none; margin: 0; }
 /* skeleton فقط وقتی JS فعال است (وگرنه برای همیشه روی عکس می‌ماند) */
@@ -910,3 +932,100 @@ body.site-theme .my-order-total-amount { font-size: 1.15rem; font-weight: 700; c
 body.site-theme .my-order-footer-actions .btn { display: inline-flex; align-items: center; gap: 6px; }
 
 body.site-theme .my-orders-pagination { margin-block-start: 2rem; display: flex; justify-content: center; }
+
+/* ---------- سکشن‌های صفحه اصلی و تایپوگرافی ---------- */
+body.site-theme .section--products,
+body.site-theme .section--news {
+  padding: clamp(3rem, 5.5vw, 4.5rem) 0;
+  position: relative;
+}
+
+body.site-theme .section--products {
+  background: rgba(255, 255, 255, .45);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border-block: 1px solid var(--t-line);
+}
+
+body.site-theme .section--news {
+  background: rgba(240, 249, 255, .35);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border-block-end: 1px solid var(--t-line);
+}
+
+body.site-theme .section-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 1.25rem;
+  margin-block-end: clamp(1.5rem, 3.5vw, 2.5rem);
+}
+
+body.site-theme .section-title {
+  font-family: inherit;
+  font-size: clamp(1.4rem, 2.8vw, 2.1rem);
+  font-weight: 800;
+  letter-spacing: normal;
+  color: var(--t-text);
+  line-height: 1.4;
+  margin: .35rem 0 0;
+}
+
+body.site-theme .kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  font-size: .85rem;
+  font-weight: 700;
+  letter-spacing: normal;
+  text-transform: none;
+  color: var(--brand-700);
+}
+
+body.site-theme .kicker--shop,
+body.site-theme .section--products .kicker {
+  color: var(--shop-700);
+}
+
+body.site-theme .kicker--blog,
+body.site-theme .section--news .kicker {
+  color: var(--blog-700);
+}
+
+body.site-theme .pgrid > .empty-state {
+  grid-column: 1 / -1;
+  background: rgba(255, 255, 255, .6);
+  border-radius: var(--radius-lg);
+  border: 1px dashed var(--t-line);
+  padding: 3rem 1.5rem;
+}
+
+/* خنثی‌سازی کامل فونت‌های پیش‌فرض و اعمال قطعی وزیرمتن روی تمامی هدینگ‌ها و المان‌های صفحه اصلی */
+body.site-theme .hero h1,
+body.site-theme .hero-title,
+body.site-theme .section-title,
+body.site-theme .auth-card h1,
+body.site-theme .detail-title,
+body.site-theme .display-font,
+body.site-theme .intro h1,
+body.site-theme .section-heading h2,
+body.site-theme .gateway-title,
+body.site-theme .trust-card h3,
+body.site-theme .hero-highlights strong,
+body.site-theme .hero-desc,
+body.site-theme .gateway-text,
+body.site-theme .trust-card p,
+body.site-theme .btn,
+body.site-theme .btn-primary,
+body.site-theme .btn-secondary,
+body.site-theme .btn-ghost,
+body.site-theme .kicker,
+body.site-theme .menu-toggle-label,
+body.site-theme .nav-segment-tag,
+body.site-theme .mobile-nav-section-title {
+  font-family: "Vazirmatn", system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif !important;
+  letter-spacing: normal !important;
+}
+

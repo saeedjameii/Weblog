@@ -21,7 +21,7 @@ body {
   min-width: 320px;
   background: var(--paper);
   color: var(--ink);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: "Vazirmatn", system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
 }
 a {
   text-decoration: none;
@@ -110,7 +110,7 @@ select {
 }
 .kicker {
   font-size: 12px;
-  letter-spacing: 2px;
+  letter-spacing: normal;
   text-transform: uppercase;
   color: var(--forest);
   font-weight: 700;
@@ -119,8 +119,8 @@ select {
 .section-title,
 .auth-card h1,
 .detail-title {
-  font-family: Georgia, serif;
-  letter-spacing: -1.5px;
+  font-family: inherit;
+  letter-spacing: normal;
 }
 .hero h1 {
   font-size: 58px;
@@ -355,7 +355,7 @@ select {
 
 /* Create listing page */
 .display-font {
-  font-family: Georgia, serif;
+  font-family: inherit;
 }
 .browse-link {
   display: inline-flex;
@@ -389,7 +389,7 @@ select {
   margin: 0;
   font-size: clamp(2.35rem, 4vw, 4rem);
   line-height: 1.05;
-  letter-spacing: -0.045em;
+  letter-spacing: normal;
 }
 .intro-copy {
   max-width: 630px;
@@ -441,7 +441,7 @@ select {
 .section-heading h2 {
   margin: 0;
   font-size: 1.1rem;
-  letter-spacing: -0.02em;
+  letter-spacing: normal;
 }
 .section-description {
   margin: 5px 0 0;
@@ -1889,7 +1889,7 @@ a:focus-visible { outline: 3px solid rgba(41, 93, 67, 0.22); outline-offset: 2px
   font-weight: 700;
   padding: 3px 9px;
   border-radius: 999px;
-  letter-spacing: 0.3px;
+  letter-spacing: normal;
 }
 .nav-segment-tag--news {
   background: #eef5eb;
@@ -1991,7 +1991,7 @@ a:focus-visible { outline: 3px solid rgba(41, 93, 67, 0.22); outline-offset: 2px
 .menu-toggle-label {
   font-size: 0.92rem;
   font-weight: 700;
-  letter-spacing: 0.2px;
+  letter-spacing: normal;
   color: inherit;
 }
 
@@ -2137,7 +2137,7 @@ a:focus-visible { outline: 3px solid rgba(41, 93, 67, 0.22); outline-offset: 2px
   font-size: 0.8rem;
   font-weight: 700;
   color: var(--muted);
-  letter-spacing: 0.3px;
+  letter-spacing: normal;
   padding-bottom: 6px;
   border-bottom: 1px dashed var(--line);
 }

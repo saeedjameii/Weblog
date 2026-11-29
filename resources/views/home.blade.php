@@ -119,65 +119,15 @@
                 <div class="container">
                     <div class="section-head">
                         <div>
-                            <div class="kicker">🛍️ ویترین فروشگاه</div>
+                            <div class="kicker kicker--shop">🛍️ ویترین فروشگاه</div>
                             <h2 class="section-title">جدیدترین محصولات موجود</h2>
                         </div>
                         <a class="btn btn-secondary" href="{{ route('products.index') }}">مشاهده همه محصولات ←</a>
                     </div>
 
-                    <div class="products-grid">
+                    <div class="pgrid">
                         @foreach ($latestProducts as $product)
-                            <article class="home-product-card">
-                                <div class="home-product-thumb-wrap">
-                                    @if ($product->images->isNotEmpty())
-                                        <img src="{{ Storage::url($product->images->first()->path) }}"
-                                            alt="{{ $product->name }}" class="home-product-thumb">
-                                    @else
-                                        <div class="home-product-thumb home-product-thumb--empty" aria-hidden="true">🛍️
-                                        </div>
-                                    @endif
-
-                                    @php
-                                        $minPrice = $product->prices->sortBy('final_price')->first();
-                                    @endphp
-
-                                    @if ($minPrice && $minPrice->discount > 0)
-                                        <span class="home-product-discount-badge">{{ (int) $minPrice->discount }}٪
-                                            تخفیف</span>
-                                    @endif
-                                </div>
-
-                                <div class="home-product-body">
-                                    <div class="tags-row">
-                                        @forelse ($product->categories as $category)
-                                            <span class="tag">{{ $category->full_name }}</span>
-                                        @empty
-                                            <span class="tag">کالای عمومی</span>
-                                        @endforelse
-                                    </div>
-
-                                    <h3 class="home-product-title">
-                                        <a href="{{ route('products.show', $product) }}">{{ $product->name }}</a>
-                                    </h3>
-
-                                    <p class="home-product-meta">{{ $product->unit }} · وزن: {{ $product->weight }}</p>
-
-                                    <div class="home-product-bottom">
-                                        <div class="home-product-price-box">
-                                            @if ($minPrice)
-                                                <span class="home-product-price-label">شروع قیمت از:</span>
-                                                <strong
-                                                    class="home-product-price">{{ number_format($minPrice->final_price) }}
-                                                    <small>تومان</small></strong>
-                                            @else
-                                                <span class="home-product-no-price">به زودی</span>
-                                            @endif
-                                        </div>
-                                        <a class="btn btn-secondary btn-sm"
-                                            href="{{ route('products.show', $product) }}">مشاهده جزئیات</a>
-                                    </div>
-                                </div>
-                            </article>
+                            <x-product-card :product="$product" />
                         @endforeach
                     </div>
                 </div>
@@ -185,41 +135,19 @@
         @endif
 
         {{-- سکشن اخبار و مقالات روز --}}
-        <section id="latest-news" class="section sage">
+        <section id="latest-news" class="section section--news">
             <div class="container">
                 <div class="section-head">
                     <div>
-                        <div class="kicker">خبرهای داغ</div>
+                        <div class="kicker kicker--blog">خبرهای داغ</div>
                         <h2 class="section-title">تازه‌ترین مقالات و اخبار منتشر شده</h2>
                     </div>
                     <a class="btn btn-secondary" href="{{ route('posts.index') }}">آرشیو کامل اخبار ←</a>
                 </div>
 
-                <div class="news-grid">
+                <div class="pgrid pgrid--posts">
                     @forelse ($latestPosts as $post)
-                        <article class="news-card">
-                            @if ($post->images->isNotEmpty())
-                                <div class="news-thumb-wrap">
-                                    <img src="{{ Storage::url($post->images->first()->path) }}" alt="{{ $post->title }}"
-                                        class="news-thumb-img">
-                                </div>
-                            @endif
-                            <div class="news-body">
-                                <div class="tags-row">
-                                    @forelse ($post->categories as $category)
-                                        <span class="tag">{{ $category->full_name }}</span>
-                                    @empty
-                                        <span class="tag">عمومی</span>
-                                    @endforelse
-                                </div>
-                                <h3><a href="{{ route('posts.show', $post) }}">{{ $post->title }}</a></h3>
-                                <p class="news-excerpt">{{ Str::limit($post->description, 130) }}</p>
-                                <div class="card-bottom">
-                                    <span class="author">✍️ {{ $post->user->first_name ?? 'تحریریه' }}</span>
-                                    <a class="read-more" href="{{ route('posts.show', $post) }}">ادامه مطلب ←</a>
-                                </div>
-                            </div>
-                        </article>
+                        <x-post-card :post="$post" />
                     @empty
                         <div class="empty-state">
                             <p>در حال حاضر خبری برای نمایش وجود ندارد.</p>
