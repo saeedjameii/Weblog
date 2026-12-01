@@ -108,7 +108,7 @@ class AppServiceProvider extends ServiceProvider
                         }
                     }
                 } catch (\Throwable $e) {
-                    // Fail safely when database tables or sessions are not ready.
+                    
                 }
 
                 $request->attributes->set('_nav_counts', $counts);
