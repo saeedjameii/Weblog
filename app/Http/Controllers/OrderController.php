@@ -3,12 +3,15 @@
 namespace App\Http\Controllers;
 
 use App\Models\Order;
-use App\Models\Price;
+use App\Services\OrderService;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 
 class OrderController extends Controller
 {
+    public function __construct(
+        private OrderService $orderService
+    ){}
+
     public function index(Request $request){
         $query = Order::query()->with(['user', 'items'])->latest();
 
@@ -56,31 +59,8 @@ class OrderController extends Controller
         ]);
 
         try{
-            DB::transaction(function () use ($request, $order, $oldStatus) {
-                if ($oldStatus !== 'cancelled' && $request->status === 'cancelled'){
-                    foreach($order->items as $item){
-                        if($item->price_id){
-                            Price::where('id', $item->price_id)->increment('inventory', $item->quantity);
-                        }  
-                    }       
-                }
-
-                if($oldStatus === 'cancelled' && $request->status !== 'cancelled'){
-                    foreach($order->items as $item){
-                        $affected = Price::where('id', $item->price_id)->where('inventory', '>=', $item->quantity)->decrement('inventory', $item->quantity);
-
-                        if(! $affected){
-                            throw new \Exception("امکان فعال‌سازی مجدد وجود ندارد؛ موجودی انبار برای کالای «{$item->product_name}» کافی نیست.");
-                        }
-                    }
-                }
-
-                $order->update([
-                    'status' => $request->status,
-                    'payment_status' => $request->payment_status,
-                ]);
-            });
-
+            $this->orderService->updateStatus($validated, $order, $oldStatus);
+            
             return redirect()->back()->with('success', 'وضعیت سفارش با موفقیت بروزرسانی شد.');
         } catch(\Exception $e){
             return redirect()->back()->withErrors(['status' => $e->getMessage()]);

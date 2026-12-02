@@ -30,6 +30,7 @@ class CheckoutRequest extends FormRequest
             'address' => 'required|string|min:10',
             'postal_code' => 'required|string|regex:/^[0-9]{10}$/',
             'note' => 'nullable|string|max:500',
+            'discount_code' => 'nullable|string|max:50',
         ];
     }
 
@@ -63,6 +64,9 @@ class CheckoutRequest extends FormRequest
 
             'note.string' => 'یادداشت باید یک رشته باشد.',
             'note.max' => 'یادداشت نباید بیشتر از 500 کاراکتر باشد.',
+
+            'discount_code.string' => 'کد تخفیف باید یک رشته باشد.',
+            'discount_code.max' => 'کد تخفیف نباید بیشتر از 50 کاراکتر باشد.',
         ];
     }
 }
