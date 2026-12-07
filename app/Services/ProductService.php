@@ -39,7 +39,6 @@ class ProductService
             $product->categories()->sync($data['categories']);
 
             if (!empty($data['prices'])) {
-                $product->prices()->delete();
                 $this->syncPrices($product, $data['prices']);
             }
 
@@ -64,18 +63,36 @@ class ProductService
 
     private function syncPrices(Product $product, array $prices): void
     {
+        $existingPrices = $product->prices()->with('attributeValues:id')->get()->keyBy(function ($price) {
+            return $price->attributeValues->pluck('id')->map(fn ($id) => (int) $id)->sort()->values()->implode(',');
+        });
+
+        $keptIds = [];
+
         foreach ($prices as $priceData) {
-            $attributeValueIds = collect($priceData['attribute_values'] ?? [])
-                ->filter(fn ($id) => !empty($id))
-                ->map(fn ($id) => (int) $id)
-                ->sort()
-                ->values();
-            $price = $product->prices()->create([
-                'price' => $priceData['price'],
-                'discount' => $priceData['discount'] ?? null,
-                'inventory' => $priceData['inventory'],
-            ]);
-            $price->attributeValues()->sync($attributeValueIds->all());
+            $attributeValueIds = collect($priceData['attribute_values'] ?? [])->filter(fn ($id) => !empty($id))->map(fn ($id) => (int) $id)->sort()->values();
+
+            $signature = $attributeValueIds->implode(',');
+            $existingPrice = $existingPrices->get($signature);
+
+            if ($existingPrice) {
+                $existingPrice->update([
+                    'price' => $priceData['price'],
+                    'discount' => $priceData['discount'] ?? null,
+                    'inventory' => $priceData['inventory'],
+                ]);
+                $keptIds[] = $existingPrice->id;
+            } else {
+                $price = $product->prices()->create([
+                    'price' => $priceData['price'],
+                    'discount' => $priceData['discount'] ?? null,
+                    'inventory' => $priceData['inventory'],
+                ]);
+                $price->attributeValues()->sync($attributeValueIds->all());
+                $keptIds[] = $price->id;
+            }
         }
+
+        $product->prices()->whereNotIn('id', $keptIds)->delete();
     }
 }

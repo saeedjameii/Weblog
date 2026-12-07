@@ -20,6 +20,11 @@
                 <span>{{ session('success') }}</span>
             </div>
         @endif
+        @if (!empty($hasPriceChanges))
+            <div class="alert alert-warning glass">
+                <span>قیمت برخی کالاهای سبد خرید شما تغییر کرده و با قیمت جدید بروزرسانی شد.</span>
+            </div>
+        @endif
         @if ($errors->any())
             <div class="alert alert-danger glass">
                 <ul>
@@ -95,13 +100,20 @@
                                     </div>
 
                                     {{-- مشخصات و تنوع انتخابی --}}
-                                    @if ($item->price && $item->price->attributeValues->isNotEmpty())
+                                    @if (($item->price && $item->price->attributeValues->isNotEmpty()) || ($item->price_changed ?? false))
                                         <div class="cart-item-variants">
-                                            @foreach ($item->price->attributeValues as $val)
-                                                <span class="badge">
-                                                    {{ $val->attribute?->name ?? 'ویژگی' }}: <strong>{{ $val->value }}</strong>
+                                            @if ($item->price_changed ?? false)
+                                                <span class="badge badge--warn">
+                                                    تغییر قیمت (از {{ number_format((float) $item->previous_unit_price) }} به {{ number_format((float) ($item->price?->final_price ?? 0)) }} تومان)
                                                 </span>
-                                            @endforeach
+                                            @endif
+                                            @if ($item->price)
+                                                @foreach ($item->price->attributeValues as $val)
+                                                    <span class="badge">
+                                                        {{ $val->attribute?->name ?? 'ویژگی' }}: <strong>{{ $val->value }}</strong>
+                                                    </span>
+                                                @endforeach
+                                            @endif
                                         </div>
                                     @endif
                                 </div>

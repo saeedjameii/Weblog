@@ -44,11 +44,33 @@ class CartController extends Controller
     public function index(){
         $cart = $this->getCart()->load(['items.product', 'items.price.attributeValues.attribute']);
 
+        $hasPriceChanges = false;
+
+        foreach ($cart->items as $item) {
+            if (! $item->price) {
+                continue;
+            }
+
+            $currentPrice = (float) $item->price->final_price;
+
+            if ($item->unit_price === null) {
+                $item->update(['unit_price' => $currentPrice]);
+            } elseif (abs((float) $item->unit_price - $currentPrice) > 0.001) {
+                $previousPrice = (float) $item->unit_price;
+
+                $item->update(['unit_price' => $currentPrice]);
+
+                $item->previous_unit_price = $previousPrice;
+                $item->price_changed = true;
+                $hasPriceChanges = true;
+            }
+        }
+
         $total = $cart->items->sum(function ($item){
             return ($item->price?->final_price ?? 0) * $item->quantity;
         });
 
-        return view('cart.index', compact('cart', 'total'));
+        return view('cart.index', compact('cart', 'total', 'hasPriceChanges'));
     }
 
     public function add(CartRequest $request){
@@ -69,11 +91,13 @@ class CartController extends Controller
 
         if($cartItem){
             $cartItem->increment('quantity', $quantity);
+            $cartItem->update(['unit_price' => $price->final_price]);
         } else{
             $cart->items()->create([
                 'product_id' => $request->product_id,
                 'price_id' => $request->price_id,
                 'quantity'   => $quantity,
+                'unit_price' => $price->final_price,
             ]);
         }
 
