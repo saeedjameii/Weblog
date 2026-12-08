@@ -61,26 +61,7 @@ class CheckoutController extends Controller
         $cart = Cart::where('user_id', $user->id)
             ->with(['items.product', 'items.price.attributeValues.attribute'])
             ->first();
-
-        if (! $cart || $cart->items->isEmpty()) {
-            return redirect()->route('cart.index')->withErrors([
-                'cart' => 'سبد خرید شما خالی است.'
-            ]);
-        }
-        foreach ($cart->items as $item) {
-            if (! $item->price || ! $item->product) {
-                return redirect()->route('cart.index')->withErrors([
-                    'cart' => "کالای «" . ($item->product?->name ?? 'نامشخص') . "» دیگر در فروشگاه ارائه نمی‌شود یا تنوع آن نامعتبر است."
-                ]);
-            }
-
-            if ($item->quantity > $item->price->inventory) {
-                return redirect()->route('cart.index')->withErrors([
-                    'cart' => "متاسفانه موجودی «{$item->product->name}» حین ثبت سفارش به اتمام رسید یا کافی نیست (حداکثر موجودی فعلی: {$item->price->inventory} عدد)."
-                ]);
-            }
-        }
-
+            
         try {
 
             $order = $this->checkoutService->create($request->validated(), $user, $cart);

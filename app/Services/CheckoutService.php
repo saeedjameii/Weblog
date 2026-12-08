@@ -10,9 +10,18 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 class CheckoutService{
-    public function create(array $data, User $user, Cart $cart){
+    public function create(array $data, User $user, ?Cart $cart): Order
+    {
+        if (! $cart || $cart->items->isEmpty()) {
+            throw new \Exception('سبد خرید شما خالی است.');
+        }
+
         return DB::transaction(function () use ($data, $user, $cart) {
             foreach ($cart->items as $item) {
+                if (! $item->price || ! $item->product) {
+                    throw new \Exception("کالای «" . ($item->product?->name ?? 'نامشخص') . "» دیگر در فروشگاه ارائه نمی‌شود یا تنوع آن نامعتبر است.");
+                }
+
                 $affected = Price::where('id', $item->price_id)
                     ->where('inventory', '>=', $item->quantity)
                     ->decrement('inventory', $item->quantity);
@@ -22,7 +31,7 @@ class CheckoutService{
                     throw new \Exception("متاسفانه موجودی کالای «{$item->product->name}» در همین لحظه به پایان رسید یا کافی نیست (موجودی فعلی: {$currentStock} عدد).");
                 }
             }
-
+            
             $subTotal = $cart->items->sum(function ($item) {
                 return ($item->price?->final_price ?? 0) * $item->quantity;
             });
