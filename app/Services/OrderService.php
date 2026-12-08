@@ -7,8 +7,11 @@ use App\Models\Price;
 use Illuminate\Support\Facades\DB;
 
 class OrderService{
-    public function updateStatus(array $data, Order $order, string $oldStatus){
-        DB::transaction(function () use ($data, $order, $oldStatus) {
+    public function updateStatus(array $data, Order $order){
+        DB::transaction(function () use ($data, $order) {
+            $order = Order::where('id', $order->id)->lockForUpdate()->firstOrFail();
+            $oldStatus = $order->status;
+            
             if ($oldStatus !== 'cancelled' && $data['status'] === 'cancelled'){
                 foreach($order->items as $item){
                     if($item->price_id){

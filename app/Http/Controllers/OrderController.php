@@ -52,14 +52,13 @@ class OrderController extends Controller
     public function updateStatus(Request $request, $id){
         $order = Order::findOrFail($id);
 
-        $oldStatus = $order->status;
         $validated = $request->validate([
             'status' => 'required|in:pending,processing,shipped,delivered,cancelled',
             'payment_status' => 'required|in:unpaid,paid,refunded'
         ]);
 
         try{
-            $this->orderService->updateStatus($validated, $order, $oldStatus);
+            $this->orderService->updateStatus($validated, $order);
             
             return redirect()->back()->with('success', 'وضعیت سفارش با موفقیت بروزرسانی شد.');
         } catch(\Exception $e){
