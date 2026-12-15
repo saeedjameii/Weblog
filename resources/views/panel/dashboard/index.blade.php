@@ -154,6 +154,15 @@
                     </div>
                 @endcanany
 
+                @can('permission', 'manage-orders')
+                    <div class="form-card">
+                        <h3 class="dashboard-card-title">📋 مدیریت سفارش‌ها</h3>
+                        <p class="dashboard-card-description">سفارش‌های ثبت‌شده را مشاهده کنید و وضعیت ارسال و پرداخت آن‌ها را بروزرسانی کنید.</p>
+                        <a href="{{ route('panel.orders.index') }}"
+                            class="button button-primary dashboard-card-link">مدیریت سفارش‌ها</a>
+                    </div>
+                @endcan
+
             </div>
 
         </div>
