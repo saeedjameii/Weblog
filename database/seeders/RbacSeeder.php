@@ -40,6 +40,7 @@ class RbacSeeder extends Seeder
             'update-attribute',
             'delete-attribute',
             
+            'manage-orders',
         ];
 
         foreach($permissions as $permission){

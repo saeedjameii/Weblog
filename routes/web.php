@@ -76,7 +76,7 @@ Route::prefix('/checkout')->group(function () {
 });
 
 Route::prefix('/orders')->name('orders.')->group(function (){
-    Route::get('/track', [OrderTrackingController::class, 'index'])->name('track');
+    Route::get('/track', [OrderTrackingController::class, 'index'])->middleware('throttle:20,1')->name('track');
     Route::get('/', [OrderController::class, 'myOrders'])->name('myOrders');
 });
 
@@ -201,9 +201,11 @@ Route::prefix('panel')->middleware(['can:access-panel'])->group(function(){
         });
 
         Route::prefix('orders')->name('orders.')->group(function (){
-            Route::get('/', [OrderController::class, 'index'])->name('index');
-            Route::get('/{order}', [OrderController::class, 'show'])->name('show');
-            Route::post('/{order}/status', [OrderController::class, 'updateStatus'])->name('updateStatus');
+            Route::middleware(['permission:manage-orders'])->group(function () {
+                Route::get('/', [OrderController::class, 'index'])->name('index');
+                Route::get('/{order}', [OrderController::class, 'show'])->name('show');
+                Route::post('/{order}/status', [OrderController::class, 'updateStatus'])->name('updateStatus');
+            });
         });
 
     });
