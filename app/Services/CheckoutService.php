@@ -17,7 +17,8 @@ class CheckoutService{
         }
 
         return DB::transaction(function () use ($data, $user, $cart) {
-            foreach ($cart->items as $item) {
+            $cartItems = $cart->items->sortBy('price_id');
+            foreach ($cartItems as $item) {
                 if (! $item->price || ! $item->product) {
                     throw new \Exception("کالای «" . ($item->product?->name ?? 'نامشخص') . "» دیگر در فروشگاه ارائه نمی‌شود یا تنوع آن نامعتبر است.");
                 }
