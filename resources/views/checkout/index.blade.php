@@ -14,7 +14,12 @@
             </ol>
         </nav>
 
-        {{-- پیام‌های خطا --}}
+        {{-- پیام‌های موفقیت و خطا --}}
+        @if (session('success'))
+            <div class="alert alert-success glass">
+                <span>{{ session('success') }}</span>
+            </div>
+        @endif
         @if ($errors->any())
             <div class="alert alert-danger glass">
                 <ul>
@@ -92,11 +97,25 @@
                     </div>
 
                     <div class="form-group form-group--discount">
-                        <label for="discount_code" class="form-label">کد تخفیف دارید؟ (اختیاری)</label>
-                        <div class="discount-input-wrap">
-                            <input type="text" id="discount_code" name="discount_code" class="form-control"
-                                   placeholder="کد تخفیف" value="{{ old('discount_code') }}" dir="ltr">
-                        </div>
+                        <label for="checkout_discount_code" class="form-label">کد تخفیف دارید؟ (اختیاری)</label>
+                        @if ($cart->discount)
+                            <div class="coupon-applied">
+                                <div class="coupon-applied__meta">
+                                    <span class="coupon-applied__code" dir="ltr">{{ $cart->discount->code }}</span>
+                                    <small>{{ $cart->discount->name }}</small>
+                                </div>
+                                <button type="submit" form="coupon-remove-form" class="btn btn-secondary btn-sm">حذف</button>
+                            </div>
+                            @if (($discountAmount ?? 0) <= 0)
+                                <small class="coupon-warn">شرایط فعلی سبد خرید با این کد تخفیف هم‌خوانی ندارد.</small>
+                            @endif
+                        @else
+                            <div class="discount-input-wrap">
+                                <input type="text" id="checkout_discount_code" name="code" form="coupon-apply-form" class="form-control"
+                                       placeholder="کد تخفیف" value="{{ old('code') }}" dir="ltr">
+                                <button type="submit" form="coupon-apply-form" class="btn btn-secondary btn-sm">اعمال</button>
+                            </div>
+                        @endif
                     </div>
                 </div>
 
@@ -125,6 +144,13 @@
                             <span>قیمت کل کالاها:</span>
                             <strong>{{ number_format((float) $subTotal) }} تومان</strong>
                         </div>
+
+                        @if (($discountAmount ?? 0) > 0 && $cart->discount)
+                            <div class="summary-row summary-row--coupon">
+                                <span>تخفیف ({{ $cart->discount->code }}):</span>
+                                <strong>-{{ number_format((float) $discountAmount) }} تومان</strong>
+                            </div>
+                        @endif
 
                         <div class="summary-row">
                             <span>هزینه ارسال:</span>
@@ -158,6 +184,14 @@
                     </div>
                 </aside>
             </div>
+        </form>
+
+        <form id="coupon-apply-form" action="{{ route('cart.discount.apply') }}" method="POST" hidden>
+            @csrf
+        </form>
+        <form id="coupon-remove-form" action="{{ route('cart.discount.remove') }}" method="POST" hidden>
+            @csrf
+            @method('DELETE')
         </form>
     </div>
 </main>

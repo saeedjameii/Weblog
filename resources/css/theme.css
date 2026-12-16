@@ -1924,4 +1924,60 @@ body.site-theme .sx-pagehead--split {
 body.site-theme .sx-subtitle { font-size: 1.15rem; }
 body.site-theme .auth-logout-form { margin-block-start: 1rem; }
 
+/* باکس کد تخفیف در سبد خرید و تسویه‌حساب */
+body.site-theme .coupon-box {
+  margin-block: 1rem;
+  padding-block: .95rem;
+  border-block: 1px dashed var(--t-line);
+}
+body.site-theme .coupon-form__label {
+  display: block;
+  font-size: .86rem;
+  font-weight: 700;
+  color: var(--t-text);
+  margin-block-end: .45rem;
+}
+body.site-theme .coupon-box .discount-input-wrap {
+  max-width: 100%;
+  align-items: center;
+}
+body.site-theme .coupon-box .discount-input-wrap .form-control {
+  flex: 1;
+  min-width: 0;
+}
+body.site-theme .coupon-applied {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+  padding: .65rem .85rem;
+  border-radius: var(--radius-sm);
+  background: var(--ok-50);
+  border: 1px solid rgba(22, 163, 74, .28);
+}
+body.site-theme .coupon-applied__meta {
+  display: grid;
+  gap: .15rem;
+}
+body.site-theme .coupon-applied__code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-weight: 800;
+  font-size: .9rem;
+  color: var(--ok-700);
+}
+body.site-theme .coupon-applied__meta small {
+  font-size: .78rem;
+  color: var(--t-text-soft);
+}
+body.site-theme .coupon-warn {
+  display: block;
+  margin-block-start: .45rem;
+  font-size: .8rem;
+  color: var(--warn-700);
+}
+body.site-theme .summary-row--coupon {
+  color: var(--ok-700);
+}
+
+
 
