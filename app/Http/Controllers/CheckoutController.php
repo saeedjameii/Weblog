@@ -23,7 +23,7 @@ class CheckoutController extends Controller
             ]);
         }
 
-        $cart = Cart::where('user_id', $user->id)->with(['items.product', 'items.price.attributeValues.attribute'])->first();
+        $cart = Cart::where('user_id', $user->id)->with(['items.product', 'items.price.attributeValues.attribute', 'discount'])->first();
 
         if(!$cart || $cart->items->isEmpty()){
             return redirect()->route('cart.index')->withErrors(['cart' => 'سبد خرید شما خالی است! لطفاً ابتدا کالایی را انتخاب کنید.']);
@@ -47,11 +47,11 @@ class CheckoutController extends Controller
             return ($item->price?->final_price ?? 0) * $item->quantity;
         });
 
-        $discountAmount = 0;
+        $discountAmount = $cart->discount ? $cart->discount->calculateDiscount($subTotal) : 0;
         $shippingCost = $subTotal >= 10000000 ? 0 : 150000;
         $totalAmount = max(0, ($subTotal - $discountAmount) + $shippingCost);
 
-        return view('checkout.index', compact('cart', 'user', 'subTotal', 'shippingCost', 'totalAmount'));
+        return view('checkout.index', compact('cart', 'user', 'subTotal', 'discountAmount', 'shippingCost', 'totalAmount'));
     }
 
     public function process(CheckoutRequest $request)

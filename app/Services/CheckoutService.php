@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\Cart;
+use App\Models\Discount;
 use App\Models\Order;
 use App\Models\Price;
 use App\Models\User;
@@ -38,8 +39,22 @@ class CheckoutService{
             });
 
             $shippingCost = $subTotal >= 10000000 ? 0 : 150000;
-            $discountCode = $data['discount_code'] ?? null;
             $discountAmount = 0;
+            $discountCode = null;
+            $discount = null;
+            if($cart->discount_id){
+                $discount = Discount::where('id', $cart->discount_id)->lockForUpdate()->first();
+            }
+
+            if($discount){
+                $discount->isValid($subTotal);
+                $discountAmount = $discount->calculateDiscount($subTotal);
+                $discountCode = $discount->code;
+                $discount->increment('used_count');
+            }
+
+            $cart->update(['discount_id' => null]);
+            
             $totalAmount = max(0, ($subTotal - $discountAmount) + $shippingCost);
 
             $trackingCode = 'ORD-' . date('ymd') . '-' . strtoupper(Str::random(4));

@@ -42,7 +42,7 @@ class CartController extends Controller
     }
 
     public function index(){
-        $cart = $this->getCart()->load(['items.product', 'items.price.attributeValues.attribute']);
+        $cart = $this->getCart()->load(['items.product', 'items.price.attributeValues.attribute', 'discount']);
 
         $hasPriceChanges = false;
 
@@ -70,7 +70,10 @@ class CartController extends Controller
             return ($item->price?->final_price ?? 0) * $item->quantity;
         });
 
-        return view('cart.index', compact('cart', 'total', 'hasPriceChanges'));
+        $discountAmount = $cart->discount ? $cart->discount->calculateDiscount($total) : 0;
+        $finalTotal = max(0, $total - $discountAmount);
+
+        return view('cart.index', compact('cart', 'total', 'discountAmount', 'finalTotal', 'hasPriceChanges'));
     }
 
     public function add(CartRequest $request){

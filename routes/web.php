@@ -7,6 +7,7 @@ use App\Http\Controllers\CartController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\DiscountController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\OrderTrackingController;
 use App\Http\Controllers\PostController;
@@ -67,6 +68,8 @@ Route::prefix('/cart')->group(function () {
     Route::post('/add', [CartController::class, 'add'])->name('cart.add');
     Route::put('/update/{itemId}', [CartController::class, 'update'])->name('cart.update');
     Route::delete('/remove/{itemId}', [CartController::class, 'remove'])->name('cart.remove');
+    Route::post('/discount', [DiscountController::class, 'apply'])->middleware('throttle:10,1')->name('cart.discount.apply');
+    Route::delete('/discount', [DiscountController::class, 'remove'])->name('cart.discount.remove');
 });
 
 Route::prefix('/checkout')->group(function () {
