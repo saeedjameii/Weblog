@@ -163,6 +163,15 @@
                     </div>
                 @endcan
 
+                @can('permission', 'manage-discounts')
+                    <div class="form-card">
+                        <h3 class="dashboard-card-title">🎟️ مدیریت کدهای تخفیف</h3>
+                        <p class="dashboard-card-description">کدهای تخفیف عمومی یا محدود به دسته‌بندی و محصولات خاص بسازید و آن‌ها را مدیریت کنید.</p>
+                        <a href="{{ route('panel.discounts.index') }}"
+                            class="button button-primary dashboard-card-link">مدیریت کدهای تخفیف</a>
+                    </div>
+                @endcan
+
             </div>
 
         </div>

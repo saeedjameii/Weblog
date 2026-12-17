@@ -3020,3 +3020,265 @@ body.mobile-nav-locked {
     width: 100%;
   }
 }
+
+/* ==========================================================================
+   مدیریت کدهای تخفیف در پنل (Discounts Admin)
+   ========================================================================== */
+.discount-admin-list {
+  display: grid;
+  gap: 16px;
+}
+
+.discount-admin-card {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 20px;
+  display: grid;
+  gap: 14px;
+  box-shadow: 0 4px 16px rgba(31, 45, 35, 0.04);
+}
+
+.discount-admin-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.discount-admin-identity {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.discount-code-pill {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 8px;
+  background: var(--sage);
+  color: var(--forest);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-weight: 800;
+  font-size: 0.92rem;
+  letter-spacing: 0.5px;
+}
+
+.discount-admin-title {
+  margin: 0;
+  font-size: 1.08rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.discount-admin-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.discount-admin-desc {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.discount-admin-meta {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 10px;
+  padding: 12px;
+  background: var(--cream);
+  border-radius: 12px;
+  border: 1px solid var(--line);
+}
+
+.discount-meta-item {
+  display: grid;
+  gap: 2px;
+  font-size: 0.86rem;
+}
+
+.discount-meta-item span {
+  color: var(--muted);
+}
+
+.discount-meta-item strong {
+  color: var(--ink);
+}
+
+.discount-scope-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.tag--ok {
+  background: #ecfdf3;
+  color: #116a33;
+}
+
+.tag--muted {
+  background: #f1f5f9;
+  color: #475569;
+}
+
+.tag--info {
+  background: #eef2ff;
+  color: #3730a3;
+}
+
+.tag--shop {
+  background: #fff4ed;
+  color: #c2410c;
+}
+
+.discount-empty-state {
+  text-align: center;
+  padding: 36px 20px;
+}
+
+.discount-empty-state h3 {
+  margin: 0 0 8px;
+}
+
+.discount-empty-state p {
+  margin: 0 0 18px;
+  color: var(--muted);
+}
+
+.discount-code-input {
+  text-transform: uppercase;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-weight: 700;
+}
+
+.discount-type-hint {
+  font-weight: 500;
+  color: var(--muted);
+  margin-inline-start: 4px;
+}
+
+.discount-scope-section {
+  margin-top: 8px;
+  padding-top: 18px;
+  border-top: 1px dashed var(--line);
+}
+
+.discount-scope-title {
+  margin: 0 0 6px;
+  font-size: 1.08rem;
+  color: var(--ink);
+}
+
+.discount-scope-help {
+  margin: 0 0 16px;
+  color: var(--muted);
+  font-size: 0.88rem;
+  line-height: 1.75;
+}
+
+.discount-pickers-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+@media (max-width: 900px) {
+  .discount-pickers-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.discount-picker {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 14px;
+  background: var(--cream);
+  display: grid;
+  gap: 10px;
+  align-content: start;
+}
+
+.discount-picker__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.discount-picker__head h3 {
+  margin: 0;
+  font-size: 0.96rem;
+}
+
+.discount-picker__controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.discount-picker__controls .form-control {
+  flex: 1 1 140px;
+  min-width: 0;
+}
+
+.discount-picker__cat-select {
+  max-width: 170px;
+}
+
+.discount-picker__list {
+  max-height: 270px;
+  overflow-y: auto;
+  display: grid;
+  gap: 6px;
+  padding: 6px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+
+.discount-picker__item {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 7px 9px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 0.88rem;
+  transition: background 0.15s;
+}
+
+.discount-picker__item:hover {
+  background: var(--sage);
+}
+
+.discount-picker__item[hidden] {
+  display: none;
+}
+
+.discount-picker__item input[type="checkbox"] {
+  margin-top: 4px;
+  flex: none;
+}
+
+.discount-picker__item-text {
+  display: grid;
+  gap: 2px;
+}
+
+.discount-picker__item-text small {
+  font-size: 0.76rem;
+  color: var(--muted);
+}
+
+.discount-picker__empty {
+  margin: 12px 0;
+  text-align: center;
+  color: var(--muted);
+  font-size: 0.86rem;
+}

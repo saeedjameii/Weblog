@@ -1,0 +1,214 @@
+@php
+    $isEdit = isset($discount);
+    $selectedProductIds = collect(old('product_ids', $isEdit ? $discount->products->pluck('id')->all() : []))
+        ->map(fn ($id) => (int) $id)
+        ->all();
+    $selectedCategoryIds = collect(old('category_ids', $isEdit ? $discount->categories->pluck('id')->all() : []))
+        ->map(fn ($id) => (int) $id)
+        ->all();
+
+    $startsAtValue = old(
+        'starts_at',
+        $isEdit && $discount->starts_at ? $discount->starts_at->format('Y-m-d\TH:i') : now()->format('Y-m-d\TH:i')
+    );
+    $expiresAtValue = old(
+        'expires_at',
+        $isEdit && $discount->expires_at ? $discount->expires_at->format('Y-m-d\TH:i') : now()->addDays(7)->format('Y-m-d\TH:i')
+    );
+    $selectedType = old('type', $isEdit ? $discount->type : 'percentage');
+@endphp
+
+<div class="field-grid" data-discount-form>
+    <div class="field">
+        <label for="name">عنوان کد تخفیف <span class="req">*</span></label>
+        <input class="form-control @error('name') is-invalid @enderror" type="text" id="name" name="name"
+               value="{{ old('name', $isEdit ? $discount->name : '') }}"
+               placeholder="مثلاً تخفیف ویژه تابستانه" required>
+        @error('name')
+            <span class="validation-message">{{ $message }}</span>
+        @enderror
+    </div>
+
+    <div class="field">
+        <label for="code">کد تخفیف (حروف لاتین و عدد) <span class="req">*</span></label>
+        <input class="form-control discount-code-input @error('code') is-invalid @enderror" type="text" id="code" name="code"
+               value="{{ old('code', $isEdit ? $discount->code : '') }}"
+               placeholder="مثلاً SUMMER20" dir="ltr" required>
+        @error('code')
+            <span class="validation-message">{{ $message }}</span>
+        @enderror
+    </div>
+
+    <div class="field">
+        <label for="discount-type">نوع تخفیف <span class="req">*</span></label>
+        <select class="form-control @error('type') is-invalid @enderror" id="discount-type" name="type" data-discount-type required>
+            <option value="percentage" @selected($selectedType === 'percentage')>درصدی (٪)</option>
+            <option value="fixed" @selected($selectedType === 'fixed')>مبلغ ثابت (تومان)</option>
+        </select>
+        @error('type')
+            <span class="validation-message">{{ $message }}</span>
+        @enderror
+    </div>
+
+    <div class="field">
+        <label for="discount-value">
+            مقدار تخفیف <span class="req">*</span>
+            <small class="discount-type-hint" data-discount-value-hint>
+                {{ $selectedType === 'percentage' ? '(بین ۰ تا ۱۰۰ درصد)' : '(به تومان)' }}
+            </small>
+        </label>
+        <input class="form-control @error('value') is-invalid @enderror" type="number" id="discount-value" name="value"
+               min="0" step="0.01" @if ($selectedType === 'percentage') max="100" @endif
+               value="{{ old('value', $isEdit ? $discount->value : '') }}"
+               data-discount-value dir="ltr" required>
+        @error('value')
+            <span class="validation-message">{{ $message }}</span>
+        @enderror
+    </div>
+
+    <div class="field">
+        <label for="min_cart_amount">حداقل مبلغ مشمول خرید (تومان، اختیاری)</label>
+        <input class="form-control @error('min_cart_amount') is-invalid @enderror" type="number" id="min_cart_amount" name="min_cart_amount"
+               min="0" step="1000" value="{{ old('min_cart_amount', $isEdit ? $discount->min_cart_amount : '') }}"
+               placeholder="مثلاً 500000" dir="ltr">
+        @error('min_cart_amount')
+            <span class="validation-message">{{ $message }}</span>
+        @enderror
+    </div>
+
+    <div class="field">
+        <label for="max_discount_amount">سقف مبلغ تخفیف (تومان، اختیاری)</label>
+        <input class="form-control @error('max_discount_amount') is-invalid @enderror" type="number" id="max_discount_amount" name="max_discount_amount"
+               min="0" step="1000" value="{{ old('max_discount_amount', $isEdit ? $discount->max_discount_amount : '') }}"
+               placeholder="مفید برای تخفیف درصدی" dir="ltr">
+        @error('max_discount_amount')
+            <span class="validation-message">{{ $message }}</span>
+        @enderror
+    </div>
+
+    <div class="field">
+        <label for="starts_at">زمان شروع اعتبار <span class="req">*</span></label>
+        <input class="form-control @error('starts_at') is-invalid @enderror" type="datetime-local" id="starts_at" name="starts_at"
+               value="{{ $startsAtValue }}" dir="ltr" required>
+        @error('starts_at')
+            <span class="validation-message">{{ $message }}</span>
+        @enderror
+    </div>
+
+    <div class="field">
+        <label for="expires_at">زمان انقضا <span class="req">*</span></label>
+        <input class="form-control @error('expires_at') is-invalid @enderror" type="datetime-local" id="expires_at" name="expires_at"
+               value="{{ $expiresAtValue }}" dir="ltr" required>
+        @error('expires_at')
+            <span class="validation-message">{{ $message }}</span>
+        @enderror
+    </div>
+
+    <div class="field">
+        <label for="max_uses">حداکثر تعداد کل استفاده (اختیاری)</label>
+        <input class="form-control @error('max_uses') is-invalid @enderror" type="number" id="max_uses" name="max_uses"
+               min="1" step="1" value="{{ old('max_uses', $isEdit ? $discount->max_uses : '') }}"
+               placeholder="خالی = نامحدود" dir="ltr">
+        @error('max_uses')
+            <span class="validation-message">{{ $message }}</span>
+        @enderror
+    </div>
+
+    <div class="field full-field">
+        <label for="description">توضیحات (اختیاری)</label>
+        <textarea class="form-control @error('description') is-invalid @enderror" id="description" name="description"
+                  rows="2" placeholder="توضیح کوتاه درباره شرایط یا مناسبت این کد تخفیف...">{{ old('description', $isEdit ? $discount->description : '') }}</textarea>
+        @error('description')
+            <span class="validation-message">{{ $message }}</span>
+        @enderror
+    </div>
+
+    {{-- بخش محدودیت بر اساس دسته‌بندی‌ها و محصولات --}}
+    <div class="field full-field discount-scope-section">
+        <div class="discount-scope-header">
+            <div>
+                <h2 class="discount-scope-title">محدوده اعمال کد تخفیف (اختیاری)</h2>
+                <p class="discount-scope-help">
+                    اگر هیچ دسته‌بندی و محصولی انتخاب نکنید، کد تخفیف <strong>عمومی</strong> بوده و روی تمام کالاهای سبد خرید اعمال می‌شود.
+                    در غیر این صورت، تخفیف فقط روی کالاهای انتخاب‌شده یا کالاهای متعلق به دسته‌بندی‌های انتخاب‌شده محاسبه خواهد شد.
+                </p>
+            </div>
+        </div>
+
+        <div class="discount-pickers-grid">
+            {{-- انتخاب دسته‌بندی‌ها --}}
+            <div class="discount-picker" data-discount-picker="categories">
+                <div class="discount-picker__head">
+                    <h3>محدود به دسته‌بندی‌ها</h3>
+                    <span class="tag tag--info" data-picker-count>{{ count($selectedCategoryIds) }} انتخاب‌شده</span>
+                </div>
+
+                <div class="discount-picker__controls">
+                    <input type="search" class="form-control" placeholder="جست‌وجوی دسته‌بندی..." data-picker-search>
+                    <button type="button" class="button button-secondary button-small" data-picker-clear>پاک کردن</button>
+                </div>
+
+                <div class="discount-picker__list">
+                    @forelse ($categories as $category)
+                        <label class="discount-picker__item" data-picker-item data-item-name="{{ mb_strtolower($category->name) }}">
+                            <input type="checkbox" name="category_ids[]" value="{{ $category->id }}"
+                                   @checked(in_array($category->id, $selectedCategoryIds, true))>
+                            <span>{{ $category->name }}</span>
+                        </label>
+                    @empty
+                        <p class="discount-picker__empty">دسته‌بندی محصولی ثبت نشده است.</p>
+                    @endforelse
+                </div>
+                @error('category_ids')
+                    <span class="validation-message">{{ $message }}</span>
+                @enderror
+            </div>
+
+            {{-- انتخاب محصولات --}}
+            <div class="discount-picker" data-discount-picker="products">
+                <div class="discount-picker__head">
+                    <h3>محدود به محصولات خاص</h3>
+                    <span class="tag tag--shop" data-picker-count>{{ count($selectedProductIds) }} انتخاب‌شده</span>
+                </div>
+
+                <div class="discount-picker__controls">
+                    <input type="search" class="form-control" placeholder="جست‌وجوی نام محصول..." data-picker-search>
+                    <select class="form-control discount-picker__cat-select" data-picker-category>
+                        <option value="">همه دسته‌ها</option>
+                        @foreach ($categories as $category)
+                            <option value="{{ $category->id }}">{{ $category->name }}</option>
+                        @endforeach
+                    </select>
+                    <button type="button" class="button button-secondary button-small" data-picker-clear>پاک کردن</button>
+                </div>
+
+                <div class="discount-picker__list">
+                    @forelse ($products as $product)
+                        @php
+                            $productCatIds = $product->categories->pluck('id')->implode(',');
+                            $productCatNames = $product->categories->pluck('name')->implode('، ');
+                        @endphp
+                        <label class="discount-picker__item"
+                               data-picker-item
+                               data-item-name="{{ mb_strtolower($product->name) }}"
+                               data-item-cats="{{ $productCatIds }}">
+                            <input type="checkbox" name="product_ids[]" value="{{ $product->id }}"
+                                   @checked(in_array($product->id, $selectedProductIds, true))>
+                            <span class="discount-picker__item-text">
+                                <strong>{{ $product->name }}</strong>
+                                @if ($productCatNames)
+                                    <small>{{ $productCatNames }}</small>
+                                @endif
+                            </span>
+                        </label>
+                    @empty
+                        <p class="discount-picker__empty">محصول موجودی یافت نشد.</p>
+                    @endforelse
+                </div>
+                @error('product_ids')
+                    <span class="validation-message">{{ $message }}</span>
+                @enderror
+            </div>
+        </div>
+    </div>
+</div>

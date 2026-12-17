@@ -128,6 +128,13 @@
                             <span>مدیریت سفارش‌ها</span>
                         </a>
                     @endcan
+                    @can('permission', 'manage-discounts')
+                        <a href="{{ route('panel.discounts.index') }}"
+                            class="mobile-nav-item {{ request()->routeIs('panel.discounts.*') ? 'is-active' : '' }}">
+                            <span class="item-icon">🎟️</span>
+                            <span>کدهای تخفیف</span>
+                        </a>
+                    @endcan
                     @canany(['create-product', 'update-product', 'delete-product'])
                         <a href="{{ route('panel.products.index') }}"
                             class="mobile-nav-item {{ request()->routeIs('panel.products.*') ? 'is-active' : '' }}">

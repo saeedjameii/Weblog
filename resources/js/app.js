@@ -332,6 +332,77 @@ const initAutoSubmitForms = () => {
     });
 };
 
+// --- Discount Admin Form (type hint + searchable product/category pickers) ---
+const initDiscountForm = () => {
+    const formRoot = document.querySelector('[data-discount-form]');
+    if (!formRoot) return;
+
+    const typeSelect = formRoot.querySelector('[data-discount-type]');
+    const valueInput = formRoot.querySelector('[data-discount-value]');
+    const valueHint = formRoot.querySelector('[data-discount-value-hint]');
+
+    if (typeSelect && valueInput) {
+        const syncTypeUI = () => {
+            const isPercent = typeSelect.value === 'percentage';
+            if (isPercent) {
+                valueInput.setAttribute('max', '100');
+                if (valueHint) valueHint.textContent = '(بین ۰ تا ۱۰۰ درصد)';
+            } else {
+                valueInput.removeAttribute('max');
+                if (valueHint) valueHint.textContent = '(به تومان)';
+            }
+        };
+        typeSelect.addEventListener('change', syncTypeUI);
+        syncTypeUI();
+    }
+
+    formRoot.querySelectorAll('[data-discount-picker]').forEach((picker) => {
+        const searchInput = picker.querySelector('[data-picker-search]');
+        const catSelect = picker.querySelector('[data-picker-category]');
+        const clearBtn = picker.querySelector('[data-picker-clear]');
+        const countEl = picker.querySelector('[data-picker-count]');
+        const items = Array.from(picker.querySelectorAll('[data-picker-item]'));
+
+        const updateCount = () => {
+            if (!countEl) return;
+            const checkedCount = items.filter((item) => item.querySelector('input[type="checkbox"]')?.checked).length;
+            countEl.textContent = `${checkedCount} انتخاب‌شده`;
+        };
+
+        const applyFilter = () => {
+            const term = (searchInput?.value || '').trim().toLowerCase();
+            const catId = catSelect ? catSelect.value : '';
+
+            items.forEach((item) => {
+                const name = item.dataset.itemName || '';
+                const cats = (item.dataset.itemCats || '').split(',').filter(Boolean);
+                const matchesName = !term || name.includes(term);
+                const matchesCat = !catId || cats.includes(catId);
+                item.hidden = !(matchesName && matchesCat);
+            });
+        };
+
+        searchInput?.addEventListener('input', applyFilter);
+        catSelect?.addEventListener('change', applyFilter);
+
+        picker.addEventListener('change', (e) => {
+            if (e.target.matches('input[type="checkbox"]')) {
+                updateCount();
+            }
+        });
+
+        clearBtn?.addEventListener('click', () => {
+            items.forEach((item) => {
+                const cb = item.querySelector('input[type="checkbox"]');
+                if (cb) cb.checked = false;
+            });
+            updateCount();
+        });
+
+        updateCount();
+    });
+};
+
 const initApp = () => {
     initMobileMenu();
     initCompareButtons();
@@ -340,6 +411,7 @@ const initApp = () => {
     initQuantitySteppers();
     initCopyButtons();
     initAutoSubmitForms();
+    initDiscountForm();
 };
 
 if (document.readyState === 'loading') {
