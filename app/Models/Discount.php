@@ -18,7 +18,47 @@ class Discount extends Model
         ];
     }
 
-    public function isValid(float $cartSubtotal): void
+    public function products()
+    {
+        return $this->belongsToMany(Product::class, 'discount_product');
+    }
+
+    public function categories()
+    {
+        return $this->belongsToMany(Category::class, 'discount_category');
+    }
+
+    public function allowedSubTotal(Cart $cart): float
+    {
+        $this->loadMissing(['products:id', 'categories:id']);
+        $cart->loadMissing(['items.price', 'items.product.categories:id']);
+
+        $allowedProductIds = $this->products->pluck('id')->all();
+        $allowedCategoryIds = $this->categories->pluck('id')->all();
+
+        if(empty($allowedProductIds) && empty($allowedCategoryIds)){
+            return (float) $cart->items->sum(
+                fn ($item) => ($item->price?->final_price ?? 0) * $item->quantity
+            );
+        }
+
+        return (float) $cart->items->sum(function ($item) use ($allowedProductIds, $allowedCategoryIds) {
+            $product = $item->product;
+            if (! $product) {
+            return 0;
+            }
+            $matchesProduct = in_array($product->id, $allowedProductIds, true);
+            $matchesCategory = $product->categories->pluck('id')->intersect($allowedCategoryIds)->isNotEmpty();
+
+            if(! $matchesProduct && ! $matchesCategory){
+                return 0;
+            }
+
+            return ($item->price?->final_price ?? 0) * $item->quantity;
+        });
+    }
+
+    public function isValid(Cart $cart): void
     {
         $now = now();
 
@@ -38,29 +78,37 @@ class Discount extends Model
             throw ValidationException::withMessages(['code' => 'این کد تخفیف به حداکثر تعداد استفاده رسیده است.']); 
         }
 
-        if($this->min_cart_amount !== null && $cartSubtotal < $this->min_cart_amount){
+        $allowedSubTotal = $this->allowedSubTotal($cart);
+
+        if($allowedSubTotal <= 0){
+            throw ValidationException::withMessages(['code' => 'این کد تخفیف برای محصولات موجود در سبد خرید شما معتبر نیست.']); 
+        }
+
+        if($this->min_cart_amount !== null && $allowedSubTotal < $this->min_cart_amount){
             $minFormatted = number_format((float) $this->min_cart_amount);
-            $needed = number_format((float) ($this->min_cart_amount - $cartSubtotal));
+            $needed = number_format((float) ($this->min_cart_amount - $allowedSubTotal));
             throw ValidationException::withMessages([
                 'code' => "سبد خرید شما باید حداقل {$minFormatted} تومان باشد. برای استفاده از این کد تخفیف باید مبلغ {$needed} تومان به سبد خرید خود اضافه کنید."
             ]);
         }
     }
 
-    public function calculateDiscount(float $cartSubtotal): float
+    public function calculateDiscount(Cart $cart): float
     {
         try{
-            $this->isValid($cartSubtotal);
+            $this->isValid($cart);
         }catch(ValidationException){
             return 0;
         }
 
-        $amount = $this->type === 'percentage' ? ($cartSubtotal * ($this->value / 100)) : $this->value;
+        $allowedSubTotal = $this->allowedSubTotal($cart);
+
+        $amount = $this->type === 'percentage' ? ($allowedSubTotal * ($this->value / 100)) : $this->value;
 
         if($this->max_discount_amount !== null){
             $amount = min($amount, $this->max_discount_amount);
         }
 
-        return min($amount, $cartSubtotal);
+        return min($amount, $allowedSubTotal);
     }
 }

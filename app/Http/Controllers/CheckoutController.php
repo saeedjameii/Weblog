@@ -47,7 +47,7 @@ class CheckoutController extends Controller
             return ($item->price?->final_price ?? 0) * $item->quantity;
         });
 
-        $discountAmount = $cart->discount ? $cart->discount->calculateDiscount($subTotal) : 0;
+        $discountAmount = $cart->discount ? $cart->discount->calculateDiscount($cart) : 0;
         $shippingCost = $subTotal >= 10000000 ? 0 : 150000;
         $totalAmount = max(0, ($subTotal - $discountAmount) + $shippingCost);
 

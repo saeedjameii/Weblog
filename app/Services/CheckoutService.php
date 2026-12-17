@@ -47,8 +47,8 @@ class CheckoutService{
             }
 
             if($discount){
-                $discount->isValid($subTotal);
-                $discountAmount = $discount->calculateDiscount($subTotal);
+                $discount->isValid($cart);
+                $discountAmount = $discount->calculateDiscount($cart);
                 $discountCode = $discount->code;
                 $discount->increment('used_count');
             }

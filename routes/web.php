@@ -211,6 +211,18 @@ Route::prefix('panel')->middleware(['can:access-panel'])->group(function(){
             });
         });
 
+        Route::prefix('discounts')->name('discounts.')->group(function (){
+            Route::middleware(['permission:manage-discounts'])->group(function () {
+                Route::get('/', [DiscountController::class, 'index'])->name('index');
+                Route::get('/create', [DiscountController::class, 'create'])->name('create');
+                Route::post('/', [DiscountController::class, 'store'])->name('store');
+                Route::get('/{discount}/edit', [DiscountController::class, 'edit'])->name('edit');
+                Route::put('/{discount}', [DiscountController::class, 'update'])->name('update');
+                Route::delete('/{discount}', [DiscountController::class, 'destroy'])->name('destroy');
+                Route::patch('/{discount}/status', [DiscountController::class, 'changeStatus'])->name('changeStatus');
+            });
+        });
+
     });
 });
 

@@ -70,7 +70,7 @@ class CartController extends Controller
             return ($item->price?->final_price ?? 0) * $item->quantity;
         });
 
-        $discountAmount = $cart->discount ? $cart->discount->calculateDiscount($total) : 0;
+        $discountAmount = $cart->discount ? $cart->discount->calculateDiscount($cart) : 0;
         $finalTotal = max(0, $total - $discountAmount);
 
         return view('cart.index', compact('cart', 'total', 'discountAmount', 'finalTotal', 'hasPriceChanges'));
