@@ -95,6 +95,9 @@
                                 {{ $discount->used_count }}
                                 /
                                 {{ $discount->max_uses ?? 'نامحدود' }}
+                                @if ($discount->max_uses_per_user)
+                                    (سقف هر کاربر: {{ $discount->max_uses_per_user }})
+                                @endif
                             </strong>
                         </div>
 

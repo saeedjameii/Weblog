@@ -141,6 +141,16 @@
         @enderror
     </div>
 
+    <div class="field">
+        <label for="max_uses_per_user">حداکثر استفاده برای هر کاربر (اختیاری)</label>
+        <input class="form-control @error('max_uses_per_user') is-invalid @enderror" type="number" id="max_uses_per_user" name="max_uses_per_user"
+               min="1" step="1" value="{{ old('max_uses_per_user', $isEdit ? $discount->max_uses_per_user : '') }}"
+               placeholder="خالی = نامحدود" dir="ltr">
+        @error('max_uses_per_user')
+            <span class="validation-message">{{ $message }}</span>
+        @enderror
+    </div>
+
     <div class="field full-field">
         <label for="description">توضیحات (اختیاری)</label>
         <textarea class="form-control @error('description') is-invalid @enderror" id="description" name="description"

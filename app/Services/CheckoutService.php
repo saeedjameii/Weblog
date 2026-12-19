@@ -51,6 +51,11 @@ class CheckoutService{
                 $discountAmount = $discount->calculateDiscount($cart);
                 $discountCode = $discount->code;
                 $discount->increment('used_count');
+                DB::table('discount_user')->upsert(
+                    ['discount_id' => $discount->id, 'user_id' => $user->id, 'uses_count' => 1],
+                    ['discount_id', 'user_id'],
+                    ['uses_count' => DB::raw('uses_count + 1')]
+                );
             }
 
             $cart->update(['discount_id' => null]);

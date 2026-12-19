@@ -40,6 +40,7 @@ class DiscountRequest extends FormRequest
             'product_ids.*' => 'exists:products,id',
             'category_ids' => 'nullable|array',
             'category_ids.*' => 'exists:categories,id',
+            'max_uses_per_user' => 'nullable|integer|min:1'
         ];
     }
 

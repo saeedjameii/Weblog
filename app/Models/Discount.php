@@ -28,6 +28,11 @@ class Discount extends Model
         return $this->belongsToMany(Category::class, 'discount_category');
     }
 
+    public function users()
+    {
+        return $this->belongsToMany(User::class, 'discount_user')->withPivot('uses_count');
+    }
+
     public function allowedSubTotal(Cart $cart): float
     {
         $this->loadMissing(['products:id', 'categories:id']);
@@ -90,6 +95,19 @@ class Discount extends Model
             throw ValidationException::withMessages([
                 'code' => "سبد خرید شما باید حداقل {$minFormatted} تومان باشد. برای استفاده از این کد تخفیف باید مبلغ {$needed} تومان به سبد خرید خود اضافه کنید."
             ]);
+        }
+
+        if($this->max_uses_per_user !== null){
+            $userId = auth('api')->id() ?? $cart->user_id;
+            if(!$userId){
+                throw ValidationException::withMessages(['code' => 'برای استفاده از این کد تخفیف باید وارد حساب کاربری خود شوید.']); 
+            }
+
+            $userUsesCount = $this->users()->where('user_id', $userId)->value('discount_user.uses_count') ?? 0;
+
+            if($userUsesCount >= $this->max_uses_per_user){
+                throw ValidationException::withMessages(['code' => 'شما به حداکثر تعداد استفاده از این کد تخفیف رسیده‌اید.']); 
+            }
         }
     }
 
