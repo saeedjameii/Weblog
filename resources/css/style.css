@@ -3282,3 +3282,19 @@ body.mobile-nav-locked {
   color: var(--muted);
   font-size: 0.86rem;
 }
+
+.discount-datetime-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.discount-datetime-row .jalali-date-wrap {
+  flex: 1;
+  min-width: 0;
+}
+
+.discount-time-input {
+  width: 118px;
+  flex: none;
+}

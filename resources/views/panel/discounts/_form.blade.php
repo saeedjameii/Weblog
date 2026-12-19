@@ -7,14 +7,19 @@
         ->map(fn ($id) => (int) $id)
         ->all();
 
-    $startsAtValue = old(
-        'starts_at',
-        $isEdit && $discount->starts_at ? $discount->starts_at->format('Y-m-d\TH:i') : now()->format('Y-m-d\TH:i')
-    );
-    $expiresAtValue = old(
-        'expires_at',
-        $isEdit && $discount->expires_at ? $discount->expires_at->format('Y-m-d\TH:i') : now()->addDays(7)->format('Y-m-d\TH:i')
-    );
+    $startsCarbon = old('starts_at')
+        ? \Carbon\Carbon::parse(old('starts_at'))
+        : ($isEdit && $discount->starts_at ? $discount->starts_at : now());
+    $expiresCarbon = old('expires_at')
+        ? \Carbon\Carbon::parse(old('expires_at'))
+        : ($isEdit && $discount->expires_at ? $discount->expires_at : now()->addDays(7));
+
+    $startsAtValue = $startsCarbon->format('Y-m-d H:i:00');
+    $expiresAtValue = $expiresCarbon->format('Y-m-d H:i:00');
+    $startsJalaliDate = \Morilog\Jalali\Jalalian::fromCarbon($startsCarbon)->format('Y/m/d');
+    $startsTimeValue = $startsCarbon->format('H:i');
+    $expiresJalaliDate = \Morilog\Jalali\Jalalian::fromCarbon($expiresCarbon)->format('Y/m/d');
+    $expiresTimeValue = $expiresCarbon->format('H:i');
     $selectedType = old('type', $isEdit ? $discount->type : 'percentage');
 @endphp
 
@@ -87,18 +92,40 @@
     </div>
 
     <div class="field">
-        <label for="starts_at">زمان شروع اعتبار <span class="req">*</span></label>
-        <input class="form-control @error('starts_at') is-invalid @enderror" type="datetime-local" id="starts_at" name="starts_at"
-               value="{{ $startsAtValue }}" dir="ltr" required>
+        <label for="discount-starts-date-display">زمان شروع اعتبار (شمسی) <span class="req">*</span></label>
+        <div class="discount-datetime-row">
+            <div class="jalali-date-wrap">
+                <input class="form-control jalali-date-input @error('starts_at') is-invalid @enderror"
+                       id="discount-starts-date-display" type="text"
+                       value="{{ $startsJalaliDate }}"
+                       placeholder="انتخاب تاریخ شمسی" readonly aria-haspopup="dialog" aria-expanded="false" required>
+                <button class="jalali-calendar-button" type="button" aria-label="انتخاب تاریخ شروع" data-discount-starts-picker>📅</button>
+            </div>
+            <input class="form-control discount-time-input" type="time" id="discount-starts-time" value="{{ $startsTimeValue }}" dir="ltr" aria-label="ساعت شروع">
+        </div>
+        <input id="discount-starts-date" type="hidden" value="{{ $startsJalaliDate }}">
+        <input id="starts_at" name="starts_at" type="hidden" value="{{ $startsAtValue }}">
+        <div id="discount-starts-jalali-calendar" class="jalali-calendar" role="dialog" aria-label="تقویم شمسی تاریخ شروع" hidden></div>
         @error('starts_at')
             <span class="validation-message">{{ $message }}</span>
         @enderror
     </div>
 
     <div class="field">
-        <label for="expires_at">زمان انقضا <span class="req">*</span></label>
-        <input class="form-control @error('expires_at') is-invalid @enderror" type="datetime-local" id="expires_at" name="expires_at"
-               value="{{ $expiresAtValue }}" dir="ltr" required>
+        <label for="discount-expires-date-display">زمان انقضا (شمسی) <span class="req">*</span></label>
+        <div class="discount-datetime-row">
+            <div class="jalali-date-wrap">
+                <input class="form-control jalali-date-input @error('expires_at') is-invalid @enderror"
+                       id="discount-expires-date-display" type="text"
+                       value="{{ $expiresJalaliDate }}"
+                       placeholder="انتخاب تاریخ شمسی" readonly aria-haspopup="dialog" aria-expanded="false" required>
+                <button class="jalali-calendar-button" type="button" aria-label="انتخاب تاریخ انقضا" data-discount-expires-picker>📅</button>
+            </div>
+            <input class="form-control discount-time-input" type="time" id="discount-expires-time" value="{{ $expiresTimeValue }}" dir="ltr" aria-label="ساعت انقضا">
+        </div>
+        <input id="discount-expires-date" type="hidden" value="{{ $expiresJalaliDate }}">
+        <input id="expires_at" name="expires_at" type="hidden" value="{{ $expiresAtValue }}">
+        <div id="discount-expires-jalali-calendar" class="jalali-calendar" role="dialog" aria-label="تقویم شمسی تاریخ انقضا" hidden></div>
         @error('expires_at')
             <span class="validation-message">{{ $message }}</span>
         @enderror

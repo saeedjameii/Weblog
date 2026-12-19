@@ -121,6 +121,7 @@ function initJalaliPicker({ displayId, inputId, calendarId, buttonSelector, clea
     if (day) {
       valueInput.value = `${currentYear}/${String(currentMonth).padStart(2, "0")}/${String(day.dataset.pickerDay).padStart(2, "0")}`;
       display.value = toPersianDigits(valueInput.value);
+      valueInput.dispatchEvent(new Event("change", { bubbles: true }));
       closeCalendar();
     }
   });
@@ -155,6 +156,28 @@ function initJalaliPicker({ displayId, inputId, calendarId, buttonSelector, clea
       closeCalendar();
     }
   });
+}
+
+function initDiscountJalaliSync(dateInputId, timeInputId, hiddenTargetId) {
+  const dateInput = document.getElementById(dateInputId);
+  const timeInput = document.getElementById(timeInputId);
+  const hiddenTarget = document.getElementById(hiddenTargetId);
+  if (!dateInput || !timeInput || !hiddenTarget) return;
+
+  const sync = () => {
+    const jalali = toLatinDigits(dateInput.value || "").trim();
+    const parts = jalali.split("/").map(Number);
+    if (parts.length === 3 && parts[0] > 1200 && parts[1] >= 1 && parts[1] <= 12 && parts[2] >= 1 && parts[2] <= 31) {
+      const gregorianDate = jalaliToGregorian(parts[0], parts[1], parts[2]);
+      const timeVal = (timeInput.value || "00:00").slice(0, 5);
+      hiddenTarget.value = `${gregorianDate} ${timeVal}:00`;
+    }
+  };
+
+  dateInput.addEventListener("change", sync);
+  timeInput.addEventListener("change", sync);
+  timeInput.addEventListener("input", sync);
+  sync();
 }
 
 function initCategoryFilter() {
@@ -200,7 +223,27 @@ function initPostScripts() {
     maxYear: 1435,
   });
 
-  // 3. Category parent options filter
+  // 3. Discount starts_at & expires_at Jalali pickers
+  initJalaliPicker({
+    displayId: "discount-starts-date-display",
+    inputId: "discount-starts-date",
+    calendarId: "discount-starts-jalali-calendar",
+    buttonSelector: "[data-discount-starts-picker]",
+    minYear: 1400,
+    maxYear: 1435,
+  });
+  initJalaliPicker({
+    displayId: "discount-expires-date-display",
+    inputId: "discount-expires-date",
+    calendarId: "discount-expires-jalali-calendar",
+    buttonSelector: "[data-discount-expires-picker]",
+    minYear: 1400,
+    maxYear: 1435,
+  });
+  initDiscountJalaliSync("discount-starts-date", "discount-starts-time", "starts_at");
+  initDiscountJalaliSync("discount-expires-date", "discount-expires-time", "expires_at");
+
+  // 4. Category parent options filter
   initCategoryFilter();
 }
 
