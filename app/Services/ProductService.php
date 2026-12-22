@@ -16,6 +16,7 @@ class ProductService
                 'description' => $data['description'],
                 'unit' => $data['unit'],
                 'weight' => $data['weight'],
+                'slug' => Product::generateSlug($data['name']),
             ]);
 
             $product->categories()->sync($data['categories']);

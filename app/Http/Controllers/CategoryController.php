@@ -45,12 +45,14 @@ class CategoryController extends Controller
 
     public function storePost(PostCategoryRequest $request){
         $data = $request->validated();
+        $data['slug'] = Category::generateSlug($data['name']);
         Category::create($data);
         return redirect()->route('panel.categories.posts.index')->with('success', 'دسته‌بندی با موفقیت ایجاد شد');
     }
 
     public function storeProduct(ProductCategoryRequest $request){
         $data = $request->validated();
+        $data['slug'] = Category::generateSlug($data['name']);
         Category::create($data);
         return redirect()->route('panel.categories.products.index')->with('success', 'دسته‌بندی با موفقیت ایجاد شد');
     }

@@ -48,13 +48,13 @@ Route::prefix('/reset-password')->middleware('guest:api')->group(function () {
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
 Route::get('/posts', [PostController::class, 'index'])->name('posts.index');
-Route::get('/posts/{post}', [PostController::class, 'show'])->name('posts.show');
+Route::get('/posts/{post:slug}', [PostController::class, 'show'])->name('posts.show');
 
 Route::get('/categories/posts', [CategoryController::class, 'postIndex'])->name('categories.posts.index');
 Route::get('/categories/products', [CategoryController::class, 'productIndex'])->name('categories.products.index');
 
 Route::get('/products', [ProductController::class, 'index'])->name('products.index');
-Route::get('/products/{product}', [ProductController::class, 'show'])->name('products.show');
+Route::get('/products/{product:slug}', [ProductController::class, 'show'])->name('products.show');
 
 Route::prefix('/compareList/module')->middleware(['auth:api', 'verified'])->group(function () {
     Route::post('/store', [ProductController::class, 'storeCompareList'])->name('compareList.store');

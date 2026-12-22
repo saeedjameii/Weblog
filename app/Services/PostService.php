@@ -20,6 +20,7 @@ class PostService
                 'description'  => $data['description'],
                 'status'       => $status,
                 'published_at' => $publishedAt,
+                'slug'         => Post::generateSlug($data['title']),
             ]);
 
             $post->categories()->sync($data['categories']);
