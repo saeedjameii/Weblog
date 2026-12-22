@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 trait HasSlug
 {
-    public static function makePersianSlug(string $text): string
+    public static function makePersianSlug(string $text, int $maxLength = 160): string
     {
         $text = trim(mb_strtolower($text, 'UTF-8'));
 
@@ -14,8 +14,13 @@ trait HasSlug
 
         $text = preg_replace('/[\s\-]+/u', '-', $text);
 
-        return trim($text, '-');
+        $slug = trim($text, '-');
 
+        if (mb_strlen($slug, 'UTF-8') > $maxLength) {
+            $slug = rtrim(mb_substr($slug, 0, $maxLength, 'UTF-8'), '-');
+        }
+
+        return $slug;
     }
 
     public static function generateSlug(string $title, string $column = 'slug', ?int $ignoreId = null): string
